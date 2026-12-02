@@ -73,6 +73,8 @@ import {
   generateReferralCode,
   isValidRwandaId,
   isValidRwandaPhone,
+  normalizeRwandaPhoneE164,
+  validateStrongPassword,
 } from '../utils/formatters';
 
 export interface PublicBootstrapData {
@@ -176,12 +178,12 @@ export interface MemberProfileDraft {
   secondName: string;
   email: string;
   phone: string;
-  gender: RegisteredUser['gender'];
-  dateOfBirth: string;
-  idNumber: string;
-  photoDataUrl: string;
-  education: RegisteredUser['education'];
-  residence: RegisteredUser['residence'];
+  gender?: RegisteredUser['gender'];
+  dateOfBirth?: string;
+  idNumber?: string;
+  photoDataUrl?: string;
+  education?: RegisteredUser['education'];
+  residence?: RegisteredUser['residence'];
   referralCodeInput: string;
 }
 
@@ -347,6 +349,15 @@ function normalizeUserFromDoc(docId: string, raw: Record<string, unknown>): Regi
   const eduType: RegisteredUser['education']['type'] =
     eduTypeVal === 'A-Level' ? 'A-Level' : 'University';
 
+  const bonusStatusVal = String(raw.bonusActivationStatus ?? '');
+  const bonusActivationStatus: RegisteredUser['bonusActivationStatus'] =
+    bonusStatusVal === 'not_started' ||
+    bonusStatusVal === 'payment_submitted' ||
+    bonusStatusVal === 'credited' ||
+    bonusStatusVal === 'rejected'
+      ? bonusStatusVal
+      : undefined;
+
   return {
     ...(raw as Partial<RegisteredUser>),
     id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : docId,
@@ -378,6 +389,7 @@ function normalizeUserFromDoc(docId: string, raw: Record<string, unknown>): Regi
     spinCredits: Number(raw.spinCredits) || 0,
     hasCompletedFirstWithdrawal: Boolean(raw.hasCompletedFirstWithdrawal),
     accountStatus,
+    bonusActivationStatus,
     walletBalanceRwf: Number(raw.walletBalanceRwf) || 0,
     bonusBalanceRwf: Number(raw.bonusBalanceRwf) || 0,
     savingsBalanceRwf: Number(raw.savingsBalanceRwf) || 0,
@@ -886,38 +898,51 @@ export const firestoreService = {
     payload: MemberProfileDraft,
   ): Promise<RegisteredUser> => {
     const cleanEmail = payload.email.trim().toLowerCase();
-    const cleanPhone = payload.phone.trim();
+    const rawPhone = payload.phone.trim();
+    const cleanPhone = normalizeRwandaPhoneE164(rawPhone);
     const phoneKey = normalizePhoneKey(cleanPhone);
-    const cleanId = payload.idNumber.replace(/\s/g, '');
+    const cleanId = (payload.idNumber ?? '').replace(/\s/g, '');
+    const cleanFirst = payload.firstName.trim();
+    const cleanSecond = payload.secondName.trim();
+    const fullName = `${cleanFirst} ${cleanSecond}`.trim();
 
     if (cleanEmail === ADMIN_EMAIL) {
       throw new Error('This email address is reserved for E-Finance Administration.');
     }
-    if (!isValidRwandaPhone(cleanPhone)) {
-      throw new Error('Enter a valid Rwanda phone number.');
+    if (fullName.length < 2 || cleanFirst.length < 2) {
+      throw new Error('Enter your full name (at least 2 characters).');
     }
-    if (!isValidRwandaId(cleanId)) {
+    if (!isValidRwandaPhone(rawPhone)) {
+      throw new Error('Enter a valid Rwanda phone number (+250 7XX XXX XXX).');
+    }
+    if (cleanId && !isValidRwandaId(cleanId)) {
       throw new Error('Enter a valid 16-digit Rwanda National ID.');
-    }
-    if (!payload.photoDataUrl || payload.photoDataUrl.length < 20) {
-      throw new Error('Upload a clear profile identification photo.');
     }
 
     // Do not overwrite an already-persisted user document
     const existingUserSnap = await getDocFromServer(doc(db, 'users', uid)).catch(() => null);
     if (existingUserSnap?.exists()) {
-      return existingUserSnap.data() as RegisteredUser;
+      return normalizeUserFromDoc(
+        existingUserSnap.id,
+        existingUserSnap.data() as Record<string, unknown>,
+      );
     }
 
-    // Upload photo to Firebase Storage if available, otherwise keep compressed Firestore payload within rule bounds
-    const uploadedPhoto = await uploadPersistentDataUrl({
-      ownerUid: uid,
-      folder: 'users',
-      filePrefix: 'profile-id',
-      dataUrlOrHttpUrl: payload.photoDataUrl,
-    });
-    if (uploadedPhoto.url.length > 450000) {
-      throw new Error('Compressed identification photo exceeds 450 KB. Please choose a smaller image.');
+    // Upload photo to Firebase Storage only when provided (legacy recovery or KYC)
+    let uploadedPhotoUrl = '';
+    let uploadedPhotoMeta: RegisteredUser['photoMetadata'];
+    if (payload.photoDataUrl && payload.photoDataUrl.length >= 20) {
+      const uploadedPhoto = await uploadPersistentDataUrl({
+        ownerUid: uid,
+        folder: 'users',
+        filePrefix: 'profile-id',
+        dataUrlOrHttpUrl: payload.photoDataUrl,
+      });
+      if (uploadedPhoto.url.length > 450000) {
+        throw new Error('Compressed identification photo exceeds 450 KB. Please choose a smaller image.');
+      }
+      uploadedPhotoUrl = uploadedPhoto.url;
+      uploadedPhotoMeta = uploadedPhoto.metadata;
     }
 
     const existingPhoneSnap = await getDoc(doc(db, 'phoneDirectory', phoneKey)).catch(() => null);
@@ -933,7 +958,7 @@ export const firestoreService = {
     }
 
     let referredByUserId: string | undefined;
-    const cleanRef = payload.referralCodeInput.trim().toUpperCase();
+    const cleanRef = (payload.referralCodeInput ?? '').trim().toUpperCase();
     if (cleanRef && /^[a-zA-Z0-9_-]{3,32}$/.test(cleanRef)) {
       const refSnap = await getDoc(doc(db, 'referralDirectory', cleanRef)).catch(() => null);
       if (refSnap?.exists()) {
@@ -951,45 +976,46 @@ export const firestoreService = {
       accountNumber = generateAccountNumber();
     }
 
-    let referralCode = generateReferralCode(payload.firstName);
+    let referralCode = generateReferralCode(cleanFirst);
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const existingRefSnap = await getDoc(doc(db, 'referralDirectory', referralCode)).catch(() => null);
       if (!existingRefSnap?.exists()) break;
-      referralCode = `${generateReferralCode(payload.firstName)}${Math.floor(10 + Math.random() * 89)}`;
+      referralCode = `${generateReferralCode(cleanFirst)}${Math.floor(10 + Math.random() * 89)}`;
     }
 
     const nowIso = new Date().toISOString();
     const rawUser: RegisteredUser = {
       id: uid,
-      firstName: payload.firstName.trim(),
-      secondName: payload.secondName.trim(),
+      firstName: cleanFirst,
+      secondName: cleanSecond,
       email: cleanEmail,
       phone: cleanPhone,
-      gender: payload.gender,
-      dateOfBirth: payload.dateOfBirth,
+      gender: payload.gender ?? 'Other',
+      dateOfBirth: payload.dateOfBirth ?? '',
       idNumber: cleanId,
-      photoDataUrl: uploadedPhoto.url,
-      photoMetadata: uploadedPhoto.metadata,
+      photoDataUrl: uploadedPhotoUrl,
+      photoMetadata: uploadedPhotoMeta,
       education: {
-        type: payload.education.type,
-        institutionName: payload.education.institutionName.trim(),
-        levelOrClass: payload.education.levelOrClass.trim(),
-        facultyOrCombination: payload.education.facultyOrCombination.trim(),
+        type: payload.education?.type ?? 'University',
+        institutionName: (payload.education?.institutionName ?? '').trim(),
+        levelOrClass: (payload.education?.levelOrClass ?? '').trim(),
+        facultyOrCombination: (payload.education?.facultyOrCombination ?? '').trim(),
       },
       residence: omitUndefined({
-        placeOfBirth: payload.residence.placeOfBirth.trim(),
-        province: payload.residence.province?.trim() || undefined,
-        akarere: payload.residence.akarere?.trim() || undefined,
-        umurenge: payload.residence.umurenge?.trim() || undefined,
-        akagari: payload.residence.akagari?.trim() || undefined,
-        umudugudu: payload.residence.umudugudu?.trim() || undefined,
+        placeOfBirth: (payload.residence?.placeOfBirth ?? 'Rwanda').trim() || 'Rwanda',
+        province: payload.residence?.province?.trim() || undefined,
+        akarere: payload.residence?.akarere?.trim() || undefined,
+        umurenge: payload.residence?.umurenge?.trim() || undefined,
+        akagari: payload.residence?.akagari?.trim() || undefined,
+        umudugudu: payload.residence?.umudugudu?.trim() || undefined,
       }),
       accountNumber,
       referralCode,
       referredByUserId,
       spinCredits: 0,
       hasCompletedFirstWithdrawal: false,
-      accountStatus: 'pending_approval',
+      accountStatus: 'active',
+      bonusActivationStatus: 'not_started',
       walletBalanceRwf: 0,
       bonusBalanceRwf: 0,
       savingsBalanceRwf: 0,
@@ -1018,7 +1044,7 @@ export const firestoreService = {
     batch.set(doc(db, 'walletDirectory', accountNumber), {
       address: accountNumber,
       userId: uid,
-      fullName: `${userDoc.firstName} ${userDoc.secondName}`,
+      fullName,
       createdAt: nowIso,
     });
 
@@ -1026,8 +1052,8 @@ export const firestoreService = {
     batch.set(doc(db, 'notifications', notifId), {
       id: notifId,
       recipientId: 'admin',
-      title: 'New Member Registration',
-      message: `${userDoc.firstName} ${userDoc.secondName} (${userDoc.phone}) registered and awaits approval.`,
+      title: 'New Member Joined',
+      message: `${fullName} (${userDoc.phone}) registered and entered active member workspace.`,
       category: 'Registration',
       read: false,
       createdAt: nowIso,
@@ -1049,34 +1075,42 @@ export const firestoreService = {
     secondName: string;
     email: string;
     phone: string;
-    gender: RegisteredUser['gender'];
-    dateOfBirth: string;
-    idNumber: string;
-    photoDataUrl: string;
-    education: RegisteredUser['education'];
-    residence: RegisteredUser['residence'];
+    gender?: RegisteredUser['gender'];
+    dateOfBirth?: string;
+    idNumber?: string;
+    photoDataUrl?: string;
+    education?: RegisteredUser['education'];
+    residence?: RegisteredUser['residence'];
     rawPassword: string;
     referralCodeInput: string;
   }): Promise<RegisteredUser> => {
     const cleanEmail = payload.email.trim().toLowerCase();
-    const cleanPhone = payload.phone.trim();
+    const rawPhone = payload.phone.trim();
+    const cleanPhone = normalizeRwandaPhoneE164(rawPhone);
     const phoneKey = normalizePhoneKey(cleanPhone);
-    const cleanId = payload.idNumber.replace(/\s/g, '');
+    const cleanId = (payload.idNumber ?? '').replace(/\s/g, '');
+    const fullName = `${payload.firstName.trim()} ${payload.secondName.trim()}`.trim();
 
     if (cleanEmail === ADMIN_EMAIL) {
       throw new Error('This email address is reserved for E-Finance Administration.');
     }
-    if (!isValidRwandaPhone(cleanPhone)) {
-      throw new Error('Enter a valid Rwanda phone number.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Enter a valid email address.');
     }
-    if (!isValidRwandaId(cleanId)) {
+    if (fullName.length < 2 || payload.firstName.trim().length < 2) {
+      throw new Error('Enter your full name (at least 2 characters).');
+    }
+    if (!isValidRwandaPhone(rawPhone)) {
+      throw new Error('Enter a valid Rwanda phone number (+250 7XX XXX XXX).');
+    }
+    if (cleanId && !isValidRwandaId(cleanId)) {
       throw new Error('Enter a valid 16-digit Rwanda National ID.');
     }
-    if (!payload.photoDataUrl || payload.photoDataUrl.length < 20 || payload.photoDataUrl.length > 450000) {
-      throw new Error('Upload a clear profile identification photo under 450 KB.');
-    }
-    if (payload.rawPassword.length < 8) {
-      throw new Error('Password must be at least 8 characters long.');
+    const pwStrength = validateStrongPassword(payload.rawPassword);
+    if (!pwStrength.valid) {
+      throw new Error(
+        'Use a strong password with at least 8 characters, uppercase and lowercase letters, and a number or symbol.',
+      );
     }
 
     await ensureAuthPersistence();
@@ -1094,16 +1128,21 @@ export const firestoreService = {
     }
 
     const draft: MemberProfileDraft = {
-      firstName: payload.firstName,
-      secondName: payload.secondName,
+      firstName: payload.firstName.trim(),
+      secondName: payload.secondName.trim(),
       email: cleanEmail,
       phone: cleanPhone,
-      gender: payload.gender,
-      dateOfBirth: payload.dateOfBirth,
+      gender: payload.gender ?? 'Other',
+      dateOfBirth: payload.dateOfBirth ?? '',
       idNumber: cleanId,
-      photoDataUrl: payload.photoDataUrl,
-      education: payload.education,
-      residence: payload.residence,
+      photoDataUrl: payload.photoDataUrl ?? '',
+      education: payload.education ?? {
+        type: 'University',
+        institutionName: '',
+        levelOrClass: '',
+        facultyOrCombination: '',
+      },
+      residence: payload.residence ?? { placeOfBirth: 'Rwanda' },
       referralCodeInput: payload.referralCodeInput,
     };
 
@@ -1836,17 +1875,38 @@ export const firestoreService = {
     await updateDoc(doc(db, 'notifications', notificationId), { read: true });
   },
 
+  activateLegacyWorkspace: async (uid: string): Promise<void> => {
+    const userRef = doc(db, 'users', uid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) return;
+    const user = snap.data() as RegisteredUser;
+    if (user.accountStatus === 'pending_approval' || user.accountStatus === 'awaiting_payment') {
+      await updateDoc(userRef, {
+        accountStatus: 'active',
+        bonusActivationStatus: user.bonusActivationStatus ?? 'not_started',
+        updatedAt: new Date().toISOString(),
+      });
+    } else if (user.accountStatus === 'payment_submitted') {
+      await updateDoc(userRef, {
+        accountStatus: 'active',
+        bonusActivationStatus: 'payment_submitted',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  },
+
   submitActivation: async (uid: string, phone: string, ref: string): Promise<void> => {
-    const cleanPhone = phone.trim();
+    const cleanPhone = normalizeRwandaPhoneE164(phone.trim());
     const cleanRef = ref.trim();
-    if (!cleanPhone || cleanRef.length < 3) {
-      throw new Error('Provide a valid payment phone and Mobile Money reference.');
+    if (!cleanPhone || !isValidRwandaPhone(phone) || cleanRef.length < 3) {
+      throw new Error('Provide a valid Rwanda MoMo phone number and Mobile Money reference.');
     }
     const settings = await getCurrentSettings();
     const nowIso = new Date().toISOString();
     const batch = writeBatch(db);
     batch.update(doc(db, 'users', uid), {
-      accountStatus: 'payment_submitted',
+      accountStatus: 'active',
+      bonusActivationStatus: 'payment_submitted',
       activationPaidPhone: cleanPhone,
       activationPaymentRef: cleanRef,
       updatedAt: nowIso,
@@ -1855,7 +1915,7 @@ export const firestoreService = {
       idPrefix: 'tx-act',
       userId: uid,
       refPrefix: 'ACT',
-      title: `System Activation Fee (${settings.activationFeeRwf} RWF)`,
+      title: `Promotional Bonus Activation Fee (${settings.activationFeeRwf} RWF)`,
       category: 'Activation',
       channel: `${buildMomoPayCode(settings.momoPayCode, settings.activationFeeRwf)} · Ref ${cleanRef}`,
       amountRwf: settings.activationFeeRwf,
@@ -1868,8 +1928,8 @@ export const firestoreService = {
     batch.set(doc(db, 'notifications', notifId), {
       id: notifId,
       recipientId: 'admin',
-      title: 'Activation Payment Submitted',
-      message: `Member submitted activation Ref ${cleanRef} from ${cleanPhone}.`,
+      title: 'Welcome Bonus Activation Submitted',
+      message: `Member submitted bonus activation Ref ${cleanRef} from ${cleanPhone} for verification.`,
       category: 'Activation',
       read: false,
       createdAt: nowIso,
@@ -2104,7 +2164,7 @@ export const firestoreService = {
     const loan: LoanRequest & { updatedAt: string } = {
       id: loanId,
       userId: uid,
-      userName: `${user.firstName} ${user.secondName}`,
+      userName: `${user.firstName} ${user.secondName}`.trim(),
       product: payload.product.trim(),
       reason: payload.reason.trim(),
       principalRwf,
@@ -2205,7 +2265,7 @@ export const firestoreService = {
     batch.set(doc(db, 'investments', invId), {
       id: invId,
       userId: uid,
-      userName: `${user.firstName} ${user.secondName}`,
+      userName: `${user.firstName} ${user.secondName}`.trim(),
       tierId: tier.id,
       planName: tier.name,
       depositRwf: tier.depositRwf,
@@ -2311,27 +2371,40 @@ export const firestoreService = {
         throw new Error('Invalid withdrawal details or insufficient balance.');
       }
 
-      const isFirstBonusWithdrawal = !user.hasCompletedFirstWithdrawal;
+      const activeBonusRwf =
+        !user.hasCompletedFirstWithdrawal && user.bonusBalanceRwf > 0
+          ? Math.min(user.walletBalanceRwf, user.bonusBalanceRwf)
+          : 0;
+      const earnedDepositedRwf = Math.max(0, user.walletBalanceRwf - activeBonusRwf);
+      const bonusPortionUsedRwf = Math.max(0, grossAmountRwf - earnedDepositedRwf);
+      const isFirstBonusWithdrawal = bonusPortionUsedRwf > 0;
+
       const minSubsequent = settings.subsequentMinWithdrawalRwf ?? 1000;
       const maxSubsequent = settings.subsequentMaxWithdrawalRwf ?? 5000;
       if (isFirstBonusWithdrawal) {
         if (grossAmountRwf < 100) {
-          throw new Error('First bonus withdrawal minimum is 100 RWF.');
+          throw new Error('Minimum withdrawal when using promotional bonus funds is 100 RWF.');
         }
       } else {
         if (grossAmountRwf < minSubsequent) {
-          throw new Error(`Minimum withdrawal is ${minSubsequent.toLocaleString('en-US')} RWF.`);
+          throw new Error(`Minimum withdrawal for earned/deposited balance is ${minSubsequent.toLocaleString('en-US')} RWF.`);
         }
         if (grossAmountRwf > maxSubsequent) {
           throw new Error(`Maximum withdrawal per transaction is ${maxSubsequent.toLocaleString('en-US')} RWF.`);
         }
       }
 
-      const feePercent = isFirstBonusWithdrawal ? (settings.withdrawalFeePercent ?? 25) : 0;
-      const feeRwf = Math.round((grossAmountRwf * feePercent) / 100);
+      // Apply promotional withdrawal fee ONLY on the promotional bonus portion, never on earned/deposited balance
+      const configuredBonusFeePercent = settings.withdrawalFeePercent ?? 25;
+      const feePercent = bonusPortionUsedRwf > 0 ? configuredBonusFeePercent : 0;
+      const feeRwf =
+        bonusPortionUsedRwf > 0
+          ? Math.round((bonusPortionUsedRwf * configuredBonusFeePercent) / 100)
+          : 0;
       const netAmountRwf = Math.max(0, grossAmountRwf - feeRwf);
       const nowIso = new Date().toISOString();
       const wdId = generateSafeId('wd');
+      const fullName = `${user.firstName} ${user.secondName}`.trim() || 'Member';
 
       tx.update(userRef, {
         walletBalanceRwf: user.walletBalanceRwf - grossAmountRwf,
@@ -2340,7 +2413,7 @@ export const firestoreService = {
       tx.set(doc(db, 'withdrawals', wdId), {
         id: wdId,
         userId: uid,
-        userName: `${user.firstName} ${user.secondName}`,
+        userName: fullName,
         network: payload.network,
         destinationType: payload.destinationType,
         destinationValue: payload.destinationValue.trim(),
@@ -2354,13 +2427,17 @@ export const firestoreService = {
         createdAt: nowIso,
         updatedAt: nowIso,
       });
+      const feeDescription =
+        bonusPortionUsedRwf > 0
+          ? `${feePercent}% promotional fee on ${bonusPortionUsedRwf.toLocaleString('en-US')} RWF bonus portion`
+          : '0% bonus fee (earned/deposited balance)';
       const txRec = buildTransactionRecord({
         idPrefix: 'tx-wd',
         userId: uid,
         refPrefix: 'WDR',
         title: `Withdrawal (${payload.network}) — Net ${netAmountRwf} RWF`,
         category: 'Withdrawal',
-        channel: `${payload.network} · ${payload.destinationType}: ${payload.destinationValue.trim()} (${payload.accountRegisteredNames.trim()}) · ${feePercent}% fee`,
+        channel: `${payload.network} · ${payload.destinationType}: ${payload.destinationValue.trim()} (${payload.accountRegisteredNames.trim()}) · ${feeDescription}`,
         amountRwf: grossAmountRwf,
         feeRwf,
         direction: 'debit',
@@ -2373,7 +2450,7 @@ export const firestoreService = {
         id: notifId,
         recipientId: 'admin',
         title: 'Withdrawal Payout Request',
-        message: `${user.firstName} ${user.secondName} requested ${netAmountRwf.toLocaleString('en-US')} RWF net (${payload.network}).`,
+        message: `${fullName} requested ${netAmountRwf.toLocaleString('en-US')} RWF net (${payload.network}).`,
         category: 'Withdrawal',
         read: false,
         createdAt: nowIso,
@@ -2749,7 +2826,7 @@ export const firestoreService = {
     batch.set(doc(db, 'videoCampaigns', vidId), {
       id: vidId,
       creatorId: uid,
-      creatorName: `${user.firstName} ${user.secondName}`,
+      creatorName: `${user.firstName} ${user.secondName}`.trim(),
       title,
       description,
       videoUrl,
@@ -2884,7 +2961,7 @@ export const firestoreService = {
         taskId: task.id,
         taskTitle: task.title,
         workerId: uid,
-        workerName: `${user.firstName} ${user.secondName}`,
+        workerName: `${user.firstName} ${user.secondName}`.trim(),
         proofText,
         proofUrl,
         rewardRwf: task.rewardPerCompletionRwf,
@@ -2966,7 +3043,7 @@ export const firestoreService = {
       omitUndefined({
         id: taskId,
         creatorId: uid,
-        creatorName: `${user.firstName} ${user.secondName}`,
+        creatorName: `${user.firstName} ${user.secondName}`.trim(),
         title,
         requirements,
         videoUrl: finalVideoUrl,
@@ -3059,7 +3136,7 @@ export const firestoreService = {
       tx.set(doc(db, 'betSessions', betId), {
         id: betId,
         userId: uid,
-        userName: `${user.firstName} ${user.secondName}`,
+        userName: `${user.firstName} ${user.secondName}`.trim(),
         category: session.category || 'mixed',
         stakeRwf,
         questionsAnswered,
@@ -3124,7 +3201,7 @@ export const firestoreService = {
         omitUndefined({
           id: airId,
           userId: uid,
-          userName: `${user.firstName} ${user.secondName}`,
+          userName: `${user.firstName} ${user.secondName}`.trim(),
           network: payload.network,
           serviceType: payload.serviceType,
           phoneNumber: payload.phoneNumber.trim(),
@@ -3202,7 +3279,7 @@ export const firestoreService = {
       const taxRwf = Math.round((grossAmountRwf * taxPercent) / 100);
       const netAmountRwf = Math.max(0, grossAmountRwf - taxRwf);
       const nowIso = new Date().toISOString();
-      const senderFullName = `${sender.firstName} ${sender.secondName}`;
+      const senderFullName = `${sender.firstName} ${sender.secondName}`.trim() || 'Member';
       const p2pId = generateSafeId('p2p');
 
       tx.update(senderRef, {
@@ -3314,7 +3391,7 @@ export const firestoreService = {
       tx.set(doc(db, 'fxExchanges', fxId), {
         id: fxId,
         userId: uid,
-        userName: `${user.firstName} ${user.secondName}`,
+        userName: `${user.firstName} ${user.secondName}`.trim(),
         direction,
         fromAmount,
         toAmount,
@@ -3446,7 +3523,7 @@ export const firestoreService = {
         omitUndefined({
           id: usdtId,
           userId: uid,
-          userName: `${user.firstName} ${user.secondName}`,
+          userName: `${user.firstName} ${user.secondName}`.trim(),
           actionType: payload.actionType,
           amountUsdt,
           network: payload.network,
@@ -3527,11 +3604,11 @@ export const firestoreService = {
       const userSnap = await tx.get(userRef);
       if (!userSnap.exists()) throw new Error('User not found.');
       const targetUser = userSnap.data() as RegisteredUser;
-      if (targetUser.accountStatus === 'active') {
-        throw new Error('Account is already active.');
-      }
       if (targetUser.accountStatus === 'suspended') {
-        throw new Error('Suspended accounts cannot be activated with welcome bonus. Unsuspend first.');
+        throw new Error('Suspended accounts cannot receive activation bonus. Unsuspend first.');
+      }
+      if (targetUser.bonusActivationStatus === 'credited' || targetUser.bonusBalanceRwf > 0) {
+        throw new Error('Promotional welcome bonus has already been credited to this member.');
       }
       const nowIso = new Date().toISOString();
 
@@ -3542,6 +3619,7 @@ export const firestoreService = {
 
       tx.update(userRef, {
         accountStatus: 'active',
+        bonusActivationStatus: 'credited',
         walletBalanceRwf: targetUser.walletBalanceRwf + bonus,
         bonusBalanceRwf: targetUser.bonusBalanceRwf + bonus,
         updatedAt: nowIso,
@@ -3553,7 +3631,7 @@ export const firestoreService = {
         refPrefix: 'BNS',
         title: `Welcome Bonus (${bonus} RWF)`,
         category: 'Bonus',
-        channel: 'E-Finance System Activation',
+        channel: 'E-Finance Verified Promotional Bonus',
         amountRwf: bonus,
         direction: 'credit',
         status: 'Completed',
@@ -3565,8 +3643,8 @@ export const firestoreService = {
       tx.set(doc(db, 'notifications', notifId), {
         id: notifId,
         recipientId: userId,
-        title: 'Account Activated',
-        message: `Your E-Finance account is now active with a ${bonus.toLocaleString('en-US')} RWF welcome bonus.`,
+        title: 'Welcome Bonus Credited',
+        message: `Your payment was verified and ${bonus.toLocaleString('en-US')} RWF welcome bonus has been credited.`,
         category: 'Account',
         read: false,
         createdAt: nowIso,
@@ -3600,7 +3678,7 @@ export const firestoreService = {
           id: refNotifId,
           recipientId: refUser.id,
           title: 'Referral Reward Credited',
-          message: `You earned ${referralCommRwf.toLocaleString('en-US')} RWF + 1 Spin Credit from ${targetUser.firstName}'s activation.`,
+          message: `You earned ${referralCommRwf.toLocaleString('en-US')} RWF + 1 Spin Credit from ${targetUser.firstName}'s bonus activation.`,
           category: 'Referral',
           read: false,
           createdAt: nowIso,
@@ -4144,7 +4222,7 @@ export const firestoreService = {
             walletBalanceRwf: user.walletBalanceRwf + wd.grossAmountRwf,
             updatedAt: nowIso,
           });
-        } else {
+        } else if (wd.isFirstBonusWithdrawal) {
           tx.update(userRef, {
             hasCompletedFirstWithdrawal: true,
             updatedAt: nowIso,

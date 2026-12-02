@@ -95,6 +95,46 @@ export function isValidRwandaPhone(phone: string): boolean {
   return /^(\+?250)?0?7[2389]\d{7}$/.test(cleaned);
 }
 
+export function normalizeRwandaPhoneE164(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('250') && digits.length === 12) {
+    return `+${digits}`;
+  }
+  if (digits.startsWith('07') && digits.length === 10) {
+    return `+250${digits.slice(1)}`;
+  }
+  if (digits.startsWith('7') && digits.length === 9) {
+    return `+250${digits}`;
+  }
+  return phone.trim();
+}
+
+export interface PasswordStrengthResult {
+  valid: boolean;
+  score: number;
+  checks: {
+    minLength: boolean;
+    hasUpper: boolean;
+    hasLower: boolean;
+    hasNumberOrSymbol: boolean;
+  };
+}
+
+export function validateStrongPassword(password: string): PasswordStrengthResult {
+  const checks = {
+    minLength: password.length >= 8,
+    hasUpper: /[A-Z]/.test(password),
+    hasLower: /[a-z]/.test(password),
+    hasNumberOrSymbol: /[0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]/.test(password),
+  };
+  const score = Object.values(checks).filter(Boolean).length;
+  return {
+    valid: checks.minLength && checks.hasUpper && checks.hasLower && checks.hasNumberOrSymbol,
+    score,
+    checks,
+  };
+}
+
 export function isValidRwandaId(idNumber: string): boolean {
   const digits = idNumber.replace(/\s/g, '');
   return /^\d{16}$/.test(digits);

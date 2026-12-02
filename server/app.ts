@@ -138,6 +138,70 @@ export function createApiApp(): express.Express {
     }
   });
 
+  // Transparent withdrawal fee preview (computes promotional bonus fee ONLY on bonus portion)
+  app.post('/api/withdrawals/preview', requireMember, async (req: AuthRequest, res) => {
+    const uid = req.auth!.userId;
+    const grossAmountRwf = Math.max(0, Math.round(Number(req.body?.grossAmountRwf ?? 0)));
+
+    let walletBalanceRwf = Math.max(0, Number(req.body?.walletBalanceRwf ?? 0));
+    let bonusBalanceRwf = Math.max(0, Number(req.body?.bonusBalanceRwf ?? 0));
+    let hasCompletedFirstWithdrawal = Boolean(req.body?.hasCompletedFirstWithdrawal);
+    let withdrawalFeePercent = 25;
+    let minSubsequent = 1000;
+    let maxSubsequent = 5000;
+    let authoritativeSource: 'firestore' | 'request_preview' = 'request_preview';
+
+    try {
+      const adminDb = getAdminFirestore();
+      const [userSnap, settingsSnap] = await Promise.all([
+        adminDb.doc(`users/${uid}`).get(),
+        adminDb.doc('settings/platform').get(),
+      ]);
+      if (userSnap.exists) {
+        const u = userSnap.data() as Record<string, unknown>;
+        walletBalanceRwf = Math.max(0, Number(u.walletBalanceRwf ?? 0));
+        bonusBalanceRwf = Math.max(0, Number(u.bonusBalanceRwf ?? 0));
+        hasCompletedFirstWithdrawal = Boolean(u.hasCompletedFirstWithdrawal);
+        authoritativeSource = 'firestore';
+      }
+      if (settingsSnap.exists) {
+        const s = settingsSnap.data() as Record<string, unknown>;
+        withdrawalFeePercent = Number(s.withdrawalFeePercent ?? 25);
+        minSubsequent = Number(s.subsequentMinWithdrawalRwf ?? 1000);
+        maxSubsequent = Number(s.subsequentMaxWithdrawalRwf ?? 5000);
+      }
+    } catch {
+      // Admin SDK Firestore fallback when service account IAM is disabled in preview container
+    }
+
+    const activeBonusRwf =
+      !hasCompletedFirstWithdrawal && bonusBalanceRwf > 0
+        ? Math.min(walletBalanceRwf, bonusBalanceRwf)
+        : 0;
+    const earnedDepositedRwf = Math.max(0, walletBalanceRwf - activeBonusRwf);
+    const bonusPortionUsedRwf = Math.max(0, grossAmountRwf - earnedDepositedRwf);
+    const earnedPortionUsedRwf = Math.max(0, grossAmountRwf - bonusPortionUsedRwf);
+    const feeRwf =
+      bonusPortionUsedRwf > 0
+        ? Math.round((bonusPortionUsedRwf * withdrawalFeePercent) / 100)
+        : 0;
+
+    res.json({
+      authoritativeSource,
+      grossAmountRwf,
+      walletBalanceRwf,
+      earnedDepositedRwf,
+      activeBonusRwf,
+      earnedPortionUsedRwf,
+      bonusPortionUsedRwf,
+      feePercentOnBonus: bonusPortionUsedRwf > 0 ? withdrawalFeePercent : 0,
+      feeRwf,
+      netAmountRwf: Math.max(0, grossAmountRwf - feeRwf),
+      minRwf: bonusPortionUsedRwf > 0 ? 100 : minSubsequent,
+      maxRwf: bonusPortionUsedRwf > 0 ? walletBalanceRwf : maxSubsequent,
+    });
+  });
+
   // ------------------------------------------------------------------------
   // Secure Server-Side Video Watch Progress & Claim Verification Endpoints
   // ------------------------------------------------------------------------

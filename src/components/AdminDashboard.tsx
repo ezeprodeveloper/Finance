@@ -301,7 +301,13 @@ export function AdminDashboard(props: AdminDashboardProps) {
 
       const u = row.user;
       if (userStatusFilter === 'auth_only') return false;
-      if (userStatusFilter !== 'all' && u.accountStatus !== userStatusFilter) return false;
+      if (userStatusFilter === 'bonus_submitted') {
+        if (u.bonusActivationStatus !== 'payment_submitted' && u.accountStatus !== 'payment_submitted') {
+          return false;
+        }
+      } else if (userStatusFilter !== 'all' && u.accountStatus !== userStatusFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         u.id.toLowerCase().includes(q) ||
@@ -327,7 +333,10 @@ export function AdminDashboard(props: AdminDashboardProps) {
 
   const pendingRegistrations = props.users.filter((u) => u.accountStatus === 'pending_approval').length;
   const pendingActivations = props.users.filter(
-    (u) => u.accountStatus === 'awaiting_payment' || u.accountStatus === 'payment_submitted',
+    (u) =>
+      u.accountStatus === 'awaiting_payment' ||
+      u.accountStatus === 'payment_submitted' ||
+      (u.bonusActivationStatus === 'payment_submitted' && u.bonusBalanceRwf === 0),
   ).length;
   const pendingKyc = props.users.filter((u) => u.kycStatus === 'pending').length;
   const pendingVideos = props.videoCampaigns.filter((v) => v.status === 'pending_admin').length;
@@ -786,10 +795,11 @@ export function AdminDashboard(props: AdminDashboardProps) {
                     className="ef-input h-9 px-2.5 text-xs"
                   >
                     <option value="all">All Statuses ({combinedDirectoryUsers.length})</option>
-                    <option value="pending_approval">Pending Approval</option>
-                    <option value="awaiting_payment">Awaiting Activation Payment</option>
-                    <option value="payment_submitted">Payment Submitted</option>
                     <option value="active">Active</option>
+                    <option value="bonus_submitted">Bonus Fee Submitted</option>
+                    <option value="pending_approval">Pending Approval (Legacy)</option>
+                    <option value="awaiting_payment">Awaiting Activation Payment (Legacy)</option>
+                    <option value="payment_submitted">Payment Submitted (Legacy)</option>
                     <option value="suspended">Suspended</option>
                     <option value="auth_only">Firebase Auth Only (Missing Profile)</option>
                   </select>
@@ -855,6 +865,15 @@ export function AdminDashboard(props: AdminDashboardProps) {
 
                       const u = row.user;
                       const authMeta = row.authMeta;
+                      const initials =
+                        ((u.firstName.trim()[0] ?? '') + (u.secondName.trim()[0] ?? '')).toUpperCase() || 'EF';
+                      const canConfirmBonus =
+                        u.accountStatus !== 'suspended' &&
+                        u.bonusBalanceRwf === 0 &&
+                        (u.bonusActivationStatus === 'payment_submitted' ||
+                          u.accountStatus === 'awaiting_payment' ||
+                          u.accountStatus === 'payment_submitted');
+
                       return (
                         <div key={u.id} className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                           <div className="flex items-start gap-4">
@@ -864,7 +883,7 @@ export function AdminDashboard(props: AdminDashboardProps) {
                                 onClick={() =>
                                   setPreviewPhoto({
                                     url: u.photoDataUrl,
-                                    caption: `${u.firstName} ${u.secondName} — Registration Photo`,
+                                    caption: `${u.firstName} ${u.secondName} — Registration Photo`.trim(),
                                   })
                                 }
                                 className="group relative shrink-0 cursor-pointer"
@@ -872,7 +891,7 @@ export function AdminDashboard(props: AdminDashboardProps) {
                               >
                                 <img
                                   src={u.photoDataUrl}
-                                  alt={`${u.firstName} ${u.secondName}`}
+                                  alt={`${u.firstName} ${u.secondName}`.trim()}
                                   className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 group-hover:opacity-90"
                                 />
                                 <span className="absolute bottom-1 right-1 bg-slate-900/80 text-white p-0.5 rounded">
@@ -880,12 +899,14 @@ export function AdminDashboard(props: AdminDashboardProps) {
                                 </span>
                               </button>
                             ) : (
-                              <div className="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0" />
+                              <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white font-bold text-lg flex items-center justify-center shrink-0">
+                                {initials}
+                              </div>
                             )}
                             <div className="space-y-1 text-xs">
                               <div className="flex flex-wrap items-center gap-2">
                                 <h3 className="text-sm font-bold text-slate-950 dark:text-white">
-                                  {u.firstName || 'Unnamed'} {u.secondName}
+                                  {`${u.firstName || 'Unnamed'} ${u.secondName}`.trim()}
                                 </h3>
                                 <span className="font-mono text-slate-500 dark:text-slate-400">{u.accountNumber}</span>
                                 <StatusLabel
@@ -898,6 +919,9 @@ export function AdminDashboard(props: AdminDashboardProps) {
                                         : 'warning'
                                   }
                                 />
+                                {u.bonusActivationStatus === 'payment_submitted' && u.bonusBalanceRwf === 0 && (
+                                  <StatusLabel label="Bonus Fee Submitted" tone="warning" />
+                                )}
                                 {authMeta ? (
                                   <StatusLabel
                                     label={
@@ -913,21 +937,20 @@ export function AdminDashboard(props: AdminDashboardProps) {
                               </div>
                               <p className="text-slate-600 dark:text-slate-300">
                                 {u.email || '—'} · <span className="font-mono">{u.phone || '—'}</span> · ID:{' '}
-                                <span className="font-mono">{u.idNumber || '—'}</span> · {u.gender} (
-                                {u.dateOfBirth || '—'})
+                                <span className="font-mono">{u.kycData?.nationalId || u.idNumber || 'Not yet provided'}</span>
+                                {u.dateOfBirth ? ` · ${u.gender} (${u.dateOfBirth})` : ''}
                               </p>
-                              <p className="text-slate-600 dark:text-slate-300">
-                                <strong>{u.education?.type ?? 'University'}:</strong>{' '}
-                                {u.education?.institutionName || '—'} ({u.education?.levelOrClass || '—'},{' '}
-                                {u.education?.facultyOrCombination || '—'})
-                              </p>
-                              <p className="text-slate-600 dark:text-slate-300">
-                                <strong>Birth:</strong> {u.residence?.placeOfBirth || '—'}
-                                {u.residence?.province ? ` · ${u.residence.province}` : ''}
-                                {u.residence?.akarere
-                                  ? ` · Residence: ${u.residence.akarere} / ${u.residence.umurenge ?? '-'} / ${u.residence.akagari ?? '-'} / ${u.residence.umudugudu ?? '-'}`
-                                  : ''}
-                              </p>
+                              {(u.education?.institutionName || u.residence?.akarere) && (
+                                <p className="text-slate-600 dark:text-slate-300">
+                                  {u.education?.institutionName
+                                    ? `${u.education.type}: ${u.education.institutionName} (${u.education.levelOrClass || '—'})`
+                                    : ''}
+                                  {u.education?.institutionName && u.residence?.akarere ? ' · ' : ''}
+                                  {u.residence?.akarere
+                                    ? `Residence: ${u.residence.akarere} / ${u.residence.umurenge ?? '-'}`
+                                    : ''}
+                                </p>
+                              )}
                               <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500">
                                 UID: {u.id} · Registered: {u.createdAt ? formatDateTime(u.createdAt) : '—'}
                                 {authMeta?.lastSignInAt
@@ -936,11 +959,12 @@ export function AdminDashboard(props: AdminDashboardProps) {
                               </p>
                               {u.activationPaymentRef && (
                                 <p className="font-mono text-indigo-600 dark:text-indigo-400">
-                                  Activation MoMo Ref: {u.activationPaymentRef} ({u.activationPaidPhone})
+                                  Bonus MoMo Ref: {u.activationPaymentRef} ({u.activationPaidPhone})
                                 </p>
                               )}
                               <p className="font-mono text-slate-800 dark:text-slate-200 tabular-nums">
-                                Wallet: <strong>{formatRwf(u.walletBalanceRwf)}</strong> · Saved:{' '}
+                                Wallet: <strong>{formatRwf(u.walletBalanceRwf)}</strong> · Bonus:{' '}
+                                <strong>{formatRwf(u.bonusBalanceRwf)}</strong> · Saved:{' '}
                                 <strong>{formatRwf(u.savingsBalanceRwf)}</strong> · USDT:{' '}
                                 <strong>{formatUsdt(u.usdtBalance ?? 0)}</strong> · KYC: {u.kycStatus}
                               </p>
@@ -957,8 +981,7 @@ export function AdminDashboard(props: AdminDashboardProps) {
                                 Approve Registration
                               </button>
                             )}
-                            {(u.accountStatus === 'awaiting_payment' ||
-                              u.accountStatus === 'payment_submitted') && (
+                            {canConfirmBonus && (
                               <button
                                 type="button"
                                 onClick={() => props.onActivateUserWithBonus(u.id)}

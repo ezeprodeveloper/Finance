@@ -148,7 +148,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'firstName', 'secondName', 'email', 'phone', 'gender', 'dateOfBirth', 'idNumber',
           'photoDataUrl', 'photoMetadata', 'education', 'residence', 'passwordHash', 'accountNumber', 'referralCode',
-          'referredByUserId', 'spinCredits', 'hasCompletedFirstWithdrawal', 'accountStatus',
+          'referredByUserId', 'spinCredits', 'hasCompletedFirstWithdrawal', 'accountStatus', 'bonusActivationStatus',
           'activationPaymentRef', 'activationPaidPhone',
           'walletBalanceRwf', 'bonusBalanceRwf', 'savingsBalanceRwf',
           'walletBalanceUsd', 'usdtBalance', 'usdtSavingsBalance',
@@ -156,13 +156,13 @@ service cloud.firestore {
         ]) &&
         isValidId(data.id) &&
         data.firstName is string && data.firstName.size() >= 2 && data.firstName.size() <= 100 &&
-        data.secondName is string && data.secondName.size() >= 2 && data.secondName.size() <= 100 &&
+        data.secondName is string && data.secondName.size() >= 0 && data.secondName.size() <= 100 &&
         data.email is string && data.email.size() >= 5 && data.email.size() <= 191 &&
         data.phone is string && data.phone.size() >= 9 && data.phone.size() <= 32 &&
         data.gender in ['Male', 'Female', 'Other'] &&
-        data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 32 &&
-        data.idNumber is string && data.idNumber.matches('^\\d{16}$') &&
-        data.photoDataUrl is string && data.photoDataUrl.size() >= 20 && data.photoDataUrl.size() <= 450000 &&
+        data.dateOfBirth is string && data.dateOfBirth.size() <= 32 &&
+        data.idNumber is string && (data.idNumber == '' || data.idNumber.matches('^\\d{16}$')) &&
+        data.photoDataUrl is string && (data.photoDataUrl == '' || (data.photoDataUrl.size() >= 20 && data.photoDataUrl.size() <= 450000)) &&
         (!('photoMetadata' in data) || data.photoMetadata == null || data.photoMetadata is map) &&
         data.education is map &&
         data.residence is map &&
@@ -171,6 +171,7 @@ service cloud.firestore {
         data.spinCredits is number && data.spinCredits >= 0 &&
         data.hasCompletedFirstWithdrawal is bool &&
         data.accountStatus in ['pending_approval', 'awaiting_payment', 'payment_submitted', 'active', 'suspended'] &&
+        (!('bonusActivationStatus' in data) || data.bonusActivationStatus == null || data.bonusActivationStatus in ['not_started', 'payment_submitted', 'credited', 'rejected']) &&
         data.walletBalanceRwf is number && data.walletBalanceRwf >= 0 &&
         data.bonusBalanceRwf is number && data.bonusBalanceRwf >= 0 &&
         data.savingsBalanceRwf is number && data.savingsBalanceRwf >= 0 &&
@@ -193,7 +194,8 @@ service cloud.firestore {
     function isValidUserCreate(data, uid) {
       return isValidUserBase(data) &&
         data.id == uid &&
-        data.accountStatus == 'pending_approval' &&
+        data.accountStatus in ['active', 'pending_approval'] &&
+        (!('bonusActivationStatus' in data) || data.bonusActivationStatus == 'not_started') &&
         data.kycStatus == 'not_submitted' &&
         data.walletBalanceRwf == 0 &&
         data.bonusBalanceRwf == 0 &&
@@ -670,11 +672,25 @@ service cloud.firestore {
           incoming().hasCompletedFirstWithdrawal == existing().hasCompletedFirstWithdrawal &&
           incoming().createdAt == existing().createdAt &&
           (
-            // Action 1: Submit activation payment reference
+            // Action 1a: Auto-activate legacy pending_approval/awaiting_payment/payment_submitted member workspace with zero balance/bonus change
             (
-              existing().accountStatus in ['pending_approval', 'awaiting_payment'] &&
-              incoming().accountStatus == 'payment_submitted' &&
-              incoming().diff(existing()).affectedKeys().hasOnly(['accountStatus', 'activationPaidPhone', 'activationPaymentRef', 'updatedAt'])
+              existing().accountStatus in ['pending_approval', 'awaiting_payment', 'payment_submitted'] &&
+              incoming().accountStatus == 'active' &&
+              (
+                existing().accountStatus != 'payment_submitted' ||
+                incoming().bonusActivationStatus == 'payment_submitted'
+              ) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['accountStatus', 'bonusActivationStatus', 'updatedAt'])
+            ) ||
+            // Action 1b: Submit promotional bonus activation payment reference (keeps account active)
+            (
+              existing().accountStatus in ['pending_approval', 'awaiting_payment', 'active'] &&
+              (!('bonusActivationStatus' in existing()) || existing().bonusActivationStatus == null || existing().bonusActivationStatus in ['not_started', 'rejected']) &&
+              incoming().accountStatus == 'active' &&
+              incoming().bonusActivationStatus == 'payment_submitted' &&
+              incoming().activationPaymentRef is string && incoming().activationPaymentRef.size() >= 3 &&
+              incoming().activationPaidPhone is string && incoming().activationPaidPhone.size() >= 7 &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['accountStatus', 'bonusActivationStatus', 'activationPaidPhone', 'activationPaymentRef', 'updatedAt'])
             ) ||
             // Action 2: Submit Rwanda KYC verification details
             (

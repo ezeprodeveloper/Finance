@@ -72,6 +72,7 @@ export interface RegisteredUser {
   spinCredits: number;
   hasCompletedFirstWithdrawal: boolean;
   accountStatus: AccountStatus;
+  bonusActivationStatus?: 'not_started' | 'payment_submitted' | 'credited' | 'rejected';
   activationPaymentRef?: string;
   activationPaidPhone?: string;
   walletBalanceRwf: number;

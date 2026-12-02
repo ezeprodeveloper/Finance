@@ -257,6 +257,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               void signOutUser();
               return;
             }
+            if (
+              snapshot.user.accountStatus === 'pending_approval' ||
+              snapshot.user.accountStatus === 'awaiting_payment' ||
+              snapshot.user.accountStatus === 'payment_submitted'
+            ) {
+              void firestoreService.activateLegacyWorkspace(snapshot.user.id).catch(() => {});
+            }
             setProfileError(null);
             setProfileStatus('ready');
             return;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
   Banknote,
@@ -11,13 +12,16 @@ import {
   Clock,
   Copy,
   Download,
+  Gift,
   History,
+  Info,
   LayoutDashboard,
   Lock,
   LogOut,
   Menu,
   PhoneCall,
   PiggyBank,
+  Plus,
   Search,
   Send,
   ShieldCheck,
@@ -227,25 +231,36 @@ const MOBILE_DOCK_ITEMS: Array<{
   { id: 'overview', shortLabel: 'Home', icon: LayoutDashboard },
   { id: 'videos', shortLabel: 'Videos', icon: Video },
   { id: 'tasks', shortLabel: 'Tasks', icon: ClipboardCheck },
-  { id: 'quiz_bet', shortLabel: 'Quiz', icon: Brain },
+  { id: 'withdrawals', shortLabel: 'Withdraw', icon: ArrowUpRight },
   { id: 'send_money', shortLabel: 'Send', icon: Send },
 ];
+
+function getInitials(firstName: string, secondName: string): string {
+  const a = firstName.trim()[0] ?? '';
+  const b = secondName.trim()[0] ?? '';
+  return (a + b).toUpperCase() || 'EF';
+}
 
 export function UserDashboard(props: UserDashboardProps) {
   const { user, settings } = props;
   const [section, setSection] = useState<UserPortalSection>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [depositModalOpen, setDepositModalOpen] = useState(false);
+  const [bonusPanelExpanded, setBonusPanelExpanded] = useState(false);
 
   const handleSelectSection = (next: UserPortalSection) => {
     if (next === section) return;
     setSection(next);
   };
 
-  // Activation payment & address copy state
+  // Optional welcome bonus submission state
   const [actPhone, setActPhone] = useState(user.phone);
   const [actRef, setActRef] = useState('');
   const [submittingAct, setSubmittingAct] = useState(false);
   const [actError, setActError] = useState<string | null>(null);
+  const [actSuccess, setActSuccess] = useState<string | null>(null);
+
+  // Check-in & clipboard state
   const [checkingIn, setCheckingIn] = useState(false);
   const [checkInError, setCheckInError] = useState<string | null>(null);
   const [copiedActCode, setCopiedActCode] = useState(false);
@@ -276,6 +291,9 @@ export function UserDashboard(props: UserDashboardProps) {
     return [hrs, mins, secs].map((n) => String(n).padStart(2, '0')).join(':');
   };
 
+  const fullName = `${user.firstName} ${user.secondName}`.trim() || 'E-Finance Member';
+  const initials = getInitials(user.firstName, user.secondName);
+
   const userSavings = props.savingsGoals.filter((g) => g.userId === user.id);
   const userLoans = props.loans.filter((l) => l.userId === user.id);
   const userInvestments = props.investments.filter((inv) => inv.userId === user.id);
@@ -286,6 +304,67 @@ export function UserDashboard(props: UserDashboardProps) {
   const activeLoanBalanceRwf = userLoans
     .filter((l) => l.status === 'approved')
     .reduce((sum, l) => sum + Math.max(0, l.totalRepayableRwf - l.repaidRwf), 0);
+
+  const activeInvestmentsPrincipal = userInvestments
+    .filter((inv) => inv.status === 'active' || inv.status === 'completed')
+    .reduce((sum, inv) => sum + inv.depositRwf, 0);
+
+  const totalInvestmentRoiEarned = userInvestments.reduce(
+    (sum, inv) => sum + (inv.totalEarnedRwf || 0),
+    0,
+  );
+
+  const totalPortfolioRwf =
+    user.walletBalanceRwf + user.savingsBalanceRwf + activeInvestmentsPrincipal;
+
+  const activeLockedBonus =
+    !user.hasCompletedFirstWithdrawal && user.bonusBalanceRwf > 0
+      ? Math.min(user.walletBalanceRwf, user.bonusBalanceRwf)
+      : 0;
+  const earnedDepositedRwf = Math.max(0, user.walletBalanceRwf - activeLockedBonus);
+
+  // Real 7-day Wallet Activity chart computed directly from userTransactions
+  const activitySeries = useMemo(() => {
+    const days: Array<{ key: string; label: string; credits: number; debits: number }> = [];
+    const now = new Date();
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const d = new Date(now.getTime() - offset * 86400000);
+      const key = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Kigali',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(d);
+      const label = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Kigali',
+        weekday: 'short',
+      }).format(d);
+      days.push({ key, label, credits: 0, debits: 0 });
+    }
+    const dayMap = new Map(days.map((d) => [d.key, d]));
+    for (const tx of userTransactions) {
+      const parsed = Date.parse(tx.timestamp);
+      if (Number.isNaN(parsed)) continue;
+      const key = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Kigali',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date(parsed));
+      const bucket = dayMap.get(key);
+      if (!bucket) continue;
+      if (tx.direction === 'credit') {
+        bucket.credits += tx.amountRwf;
+      } else {
+        bucket.debits += tx.amountRwf;
+      }
+    }
+    const maxVal = Math.max(
+      100,
+      ...days.map((d) => Math.max(d.credits, d.debits)),
+    );
+    return { days, maxVal };
+  }, [userTransactions]);
 
   const filteredTransactions = useMemo(() => {
     const q = txSearch.trim().toLowerCase();
@@ -325,234 +404,17 @@ export function UserDashboard(props: UserDashboardProps) {
     URL.revokeObjectURL(url);
   };
 
-  /* ------------------------------------------------------------------------ */
-  /* Gate 1: Waiting for Admin Approval                                       */
-  /* ------------------------------------------------------------------------ */
-  if (user.accountStatus === 'pending_approval') {
-    return (
-      <div className="min-h-screen bg-shifting-soft flex flex-col">
-        <header className="px-4 sm:px-8 h-16 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-          <BrandMark size="sm" />
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-            <div className="hidden sm:block">
-              <ColorChangingClock />
-            </div>
-            <button
-              type="button"
-              onClick={props.onSignOut}
-              className="h-9 px-3.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </header>
+  const bonusStatus: NonNullable<RegisteredUser['bonusActivationStatus']> =
+    user.bonusBalanceRwf > 0
+      ? 'credited'
+      : user.bonusActivationStatus === 'payment_submitted' || user.accountStatus === 'payment_submitted'
+        ? 'payment_submitted'
+        : user.bonusActivationStatus === 'rejected'
+          ? 'rejected'
+          : 'not_started';
 
-        <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg ef-card p-7 sm:p-8 shadow-2xl space-y-5">
-            <div className="flex items-center gap-4">
-              {user.photoDataUrl && (
-                <img
-                  src={user.photoDataUrl}
-                  alt={`${user.firstName} ${user.secondName}`}
-                  className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-                />
-              )}
-              <div>
-                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  <span>Awaiting E-Finance Admin Approval</span>
-                </p>
-                <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white mt-0.5">
-                  Hello, {user.firstName} {user.secondName}
-                </h1>
-                <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{user.accountNumber}</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your 3-step registration has been received. E-Finance Admin is verifying your personal identification, education details, and uploaded photo. Once approved, you will unlock the{' '}
-              <strong>{formatRwf(settings.activationFeeRwf)} system activation</strong> step and receive your{' '}
-              <strong>{formatRwf(settings.welcomeBonusRwf)} welcome bonus</strong>.
-            </p>
-
-            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-              <p>
-                <strong>Education:</strong> {user.education.type} — {user.education.institutionName} ({user.education.levelOrClass}, {user.education.facultyOrCombination})
-              </p>
-              <p>
-                <strong>National ID:</strong> <span className="font-mono">{user.idNumber}</span>
-              </p>
-              <p>
-                <strong>Place of Birth:</strong> {user.residence.placeOfBirth}
-              </p>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /* Gate 2: 200 RWF System Activation Payment Dashboard                      */
-  /* ------------------------------------------------------------------------ */
-  if (user.accountStatus === 'awaiting_payment' || user.accountStatus === 'payment_submitted') {
-    const activationCode = buildUssdFullCode(settings.momoPayCode, settings.activationFeeRwf);
-    const activationHref = buildUssdTelHref(settings.momoPayCode, settings.activationFeeRwf);
-    return (
-      <div className="min-h-screen bg-shifting-soft flex flex-col">
-        <header className="px-4 sm:px-8 h-16 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
-          <BrandMark size="sm" />
-          <div className="flex items-center gap-2.5">
-            <ThemeToggle />
-            <div className="hidden sm:block">
-              <ColorChangingClock />
-            </div>
-            <button
-              type="button"
-              onClick={props.onSignOut}
-              className="h-9 px-3.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </header>
-
-        <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg ef-card p-7 sm:p-8 shadow-2xl space-y-5">
-            <div>
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                Registration Approved by Admin
-              </p>
-              <h1 className="font-display text-2xl font-bold text-slate-950 dark:text-white mt-1">
-                Activate your E-Finance Dashboard ({formatRwf(settings.activationFeeRwf)})
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                Pay the {formatRwf(settings.activationFeeRwf)} system activation fee below. Once verified by E-Finance Admin, your full dashboard opens with a{' '}
-                <strong>{formatRwf(settings.welcomeBonusRwf)} welcome bonus</strong> in your balance.
-              </p>
-            </div>
-
-            <div className="bg-shifting-aurora text-white rounded-2xl p-5 space-y-3 shadow-lg">
-              <div>
-                <p className="text-xs text-indigo-200">Tap to Dial Rwanda MoMo USSD Code</p>
-                <a
-                  href={activationHref}
-                  className="font-mono text-2xl font-bold text-emerald-300 hover:underline mt-1 inline-flex items-center gap-2 tabular-nums"
-                >
-                  <PhoneCall className="w-5 h-5" />
-                  <span>{activationCode}</span>
-                </a>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={activationHref}
-                  className="h-9 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
-                >
-                  <PhoneCall className="w-3.5 h-3.5" />
-                  <span>Dial Now</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(activationCode);
-                      setCopiedActCode(true);
-                      setTimeout(() => setCopiedActCode(false), 1800);
-                    } catch {
-                      // ignore
-                    }
-                  }}
-                  className="h-9 px-3 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>{copiedActCode ? 'Copied' : 'Copy Code'}</span>
-                </button>
-              </div>
-            </div>
-
-            {user.accountStatus === 'payment_submitted' ? (
-              <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-xl p-4 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                <p className="font-semibold">Activation payment confirmation submitted</p>
-                <p>
-                  MoMo Ref: <span className="font-mono font-semibold">{user.activationPaymentRef}</span> · Phone:{' '}
-                  <span className="font-mono">{user.activationPaidPhone}</span>
-                </p>
-                <p>E-Finance Admin is confirming your {formatRwf(settings.activationFeeRwf)} transfer.</p>
-              </div>
-            ) : (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setActError(null);
-                  if (actRef.trim().length < 4) {
-                    setActError('Enter a valid Mobile Money transaction reference (at least 4 characters).');
-                    return;
-                  }
-                  setSubmittingAct(true);
-                  try {
-                    const err = await props.onSubmitActivationPayment(actPhone.trim(), actRef.trim());
-                    if (err) {
-                      setActError(err);
-                    }
-                  } finally {
-                    setSubmittingAct(false);
-                  }
-                }}
-                className="space-y-4"
-              >
-                <div>
-                  <label htmlFor="act-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Mobile Money Number Used *
-                  </label>
-                  <input
-                    id="act-phone"
-                    type="tel"
-                    value={actPhone}
-                    onChange={(e) => setActPhone(e.target.value)}
-                    required
-                    className="w-full h-10 px-3 text-sm font-mono ef-input"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="act-ref" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    MoMo Transaction ID / Reference *
-                  </label>
-                  <input
-                    id="act-ref"
-                    type="text"
-                    value={actRef}
-                    onChange={(e) => setActRef(e.target.value)}
-                    placeholder="Enter Transaction ID after paying 200 RWF"
-                    required
-                    className="w-full h-10 px-3 text-sm font-mono ef-input"
-                  />
-                </div>
-                {actError && (
-                  <p className="text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2">
-                    {actError}
-                  </p>
-                )}
-                <button
-                  type="submit"
-                  disabled={submittingAct}
-                  className="w-full h-11 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
-                >
-                  {submittingAct ? 'Submitting Payment...' : `Confirm ${formatRwf(settings.activationFeeRwf)} Payment`}
-                </button>
-              </form>
-            )}
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /* Active Member Dashboard                                                  */
-  /* ------------------------------------------------------------------------ */
+  const activationCode = buildUssdFullCode(settings.momoPayCode, settings.activationFeeRwf);
+  const activationHref = buildUssdTelHref(settings.momoPayCode, settings.activationFeeRwf);
   const activeNav = NAV_ITEMS.find((n) => n.id === section) ?? NAV_ITEMS[0];
 
   return (
@@ -587,17 +449,19 @@ export function UserDashboard(props: UserDashboardProps) {
 
         <div className="p-4 border-t border-white/10 space-y-3">
           <div className="flex items-center gap-2.5">
-            {user.photoDataUrl && (
+            {user.photoDataUrl ? (
               <img
                 src={user.photoDataUrl}
-                alt={`${user.firstName} ${user.secondName}`}
+                alt={fullName}
                 className="w-9 h-9 rounded-xl object-cover border border-white/20 shrink-0"
               />
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                {initials}
+              </div>
             )}
             <div className="min-w-0 text-xs">
-              <p className="font-semibold text-white truncate">
-                {user.firstName} {user.secondName}
-              </p>
+              <p className="font-semibold text-white truncate">{fullName}</p>
               <p className="font-mono text-slate-400 truncate">{user.accountNumber}</p>
             </div>
           </div>
@@ -683,7 +547,7 @@ export function UserDashboard(props: UserDashboardProps) {
             </button>
             <div className="min-w-0">
               <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-                E-Finance Rwanda Member
+                Welcome back, {user.firstName || 'Member'}
               </p>
               <h1 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white truncate">
                 {activeNav.label}
@@ -705,52 +569,223 @@ export function UserDashboard(props: UserDashboardProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-8 max-w-[1220px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-8 max-w-[1260px] w-full mx-auto">
           {section === 'overview' && (
             <div className="space-y-6">
-              {/* 4-Card Wallet Metrics */}
+              {/* Deluxiam-Inspired Portfolio Hero + Account Status */}
+              <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                <section className="xl:col-span-8 bg-shifting-aurora text-white rounded-3xl p-6 sm:p-7 shadow-xl flex flex-col justify-between relative overflow-hidden">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-indigo-100">
+                        <span className="font-semibold text-emerald-300 inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Active Member Account
+                        </span>
+                        <span>·</span>
+                        <span className="font-mono">{user.accountNumber}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(user.accountNumber);
+                              setCopiedWalletAddr(true);
+                              setTimeout(() => setCopiedWalletAddr(false), 1800);
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 text-white/90 hover:text-white bg-white/10 px-2 py-0.5 rounded-lg text-[11px] cursor-pointer"
+                        >
+                          {copiedWalletAddr ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          <span>{copiedWalletAddr ? 'Copied' : 'Copy'}</span>
+                        </button>
+                      </div>
+
+                      <p className="text-xs uppercase tracking-wider text-indigo-200 pt-2">
+                        Total Portfolio Balance (RWF)
+                      </p>
+                      <h2 className="font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">
+                        {formatRwf(totalPortfolioRwf)}
+                      </h2>
+                      <p className="text-xs text-indigo-100/90 tabular-nums">
+                        Available Wallet: <strong>{formatRwf(user.walletBalanceRwf)}</strong> · Saved:{' '}
+                        <strong>{formatRwf(user.savingsBalanceRwf)}</strong> · Invested:{' '}
+                        <strong>{formatRwf(activeInvestmentsPrincipal)}</strong>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setDepositModalOpen(true)}
+                        className="h-10 px-4 bg-white text-slate-950 hover:bg-indigo-50 text-xs font-bold rounded-xl inline-flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors"
+                      >
+                        <ArrowDownLeft className="w-4 h-4 text-indigo-600" />
+                        <span>Deposit / Fund</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSection('withdrawals')}
+                        className="h-10 px-4 bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                        <span>Withdraw</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Multi-Currency Strip inside Hero */}
+                  <div className="mt-6 pt-4 border-t border-white/15 grid grid-cols-3 gap-4 text-xs">
+                    <div>
+                      <span className="text-indigo-200 block">USD Wallet</span>
+                      <span className="font-mono text-sm sm:text-base font-bold tabular-nums">
+                        {formatUsd(user.walletBalanceUsd ?? 0)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-indigo-200 block">USDT Wallet</span>
+                      <span className="font-mono text-sm sm:text-base font-bold text-emerald-300 tabular-nums">
+                        {formatUsdt(user.usdtBalance ?? 0)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-indigo-200 block">USDT Vault</span>
+                      <span className="font-mono text-sm sm:text-base font-bold text-amber-300 tabular-nums">
+                        {formatUsdt(user.usdtSavingsBalance ?? 0)}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Account & KYC Verification Status Card */}
+                <section className="xl:col-span-4 ef-card p-6 flex flex-col justify-between space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-slate-950 dark:text-white">
+                        Account &amp; KYC Status
+                      </h3>
+                      <StatusLabel label="Active" tone="success" />
+                    </div>
+
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 p-3.5 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">Rwanda KYC</span>
+                        <StatusLabel
+                          label={
+                            user.kycStatus === 'approved'
+                              ? 'Verified'
+                              : user.kycStatus === 'pending'
+                                ? 'Under Review'
+                                : user.kycStatus === 'rejected'
+                                  ? 'Resubmit Required'
+                                  : 'Not Submitted'
+                          }
+                          tone={
+                            user.kycStatus === 'approved'
+                              ? 'success'
+                              : user.kycStatus === 'pending'
+                                ? 'warning'
+                                : 'danger'
+                          }
+                        />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">Earned / Deposited</span>
+                        <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                          {formatRwf(earnedDepositedRwf)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-500 dark:text-slate-400">Active Loan Due</span>
+                        <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                          {formatRwf(activeLoanBalanceRwf)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {user.kycStatus !== 'approved' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSection('kyc')}
+                        className="w-full h-10 btn-ef-primary text-xs font-semibold rounded-xl cursor-pointer"
+                      >
+                        {user.kycStatus === 'pending' ? 'View KYC Submission' : 'Verify Rwanda KYC →'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSection('loans')}
+                        className="w-full h-10 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
+                      >
+                        Loans &amp; Credit ({userLoans.length}) →
+                      </button>
+                    )}
+                  </div>
+                </section>
+              </div>
+
+              {/* 4 Key Wallet Breakdown Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="ef-card p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Main Wallet Balance
+                      Available Balance
                     </span>
-                    <span className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <span className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                       <Wallet className="w-4 h-4" />
                     </span>
                   </div>
                   <p className="font-mono text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                     {formatRwf(user.walletBalanceRwf)}
                   </p>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                      {user.accountNumber}
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {formatRwf(earnedDepositedRwf)} with 0% promotional fee
+                  </p>
+                </div>
+
+                <div className="ef-card p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Bonus Balance
                     </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(user.accountNumber);
-                          setCopiedWalletAddr(true);
-                          setTimeout(() => setCopiedWalletAddr(false), 1800);
-                        } catch {
-                          // ignore
-                        }
-                      }}
-                      className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
-                    >
-                      {copiedWalletAddr ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedWalletAddr ? 'Copied' : 'Copy'}</span>
-                    </button>
+                    <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                      <Gift className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+                    {formatRwf(user.bonusBalanceRwf)}
+                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {bonusStatus === 'credited'
+                        ? user.hasCompletedFirstWithdrawal
+                          ? 'Bonus used · Credited'
+                          : `${settings.withdrawalFeePercent}% fee on 1st bonus payout`
+                        : bonusStatus === 'payment_submitted'
+                          ? 'Pending admin verification'
+                          : `Optional ${formatRwf(settings.welcomeBonusRwf)} bonus`}
+                    </span>
+                    {bonusStatus !== 'credited' && (
+                      <button
+                        type="button"
+                        onClick={() => setBonusPanelExpanded(true)}
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 cursor-pointer"
+                      >
+                        Details
+                      </button>
+                    )}
                   </div>
                 </div>
 
                 <div className="ef-card p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Savings Vault Balance
+                      Savings Balance
                     </span>
-                    <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <span className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                       <PiggyBank className="w-4 h-4" />
                     </span>
                   </div>
@@ -762,129 +797,346 @@ export function UserDashboard(props: UserDashboardProps) {
                     onClick={() => handleSelectSection('savings')}
                     className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
-                    Manage savings →
+                    {userSavings.length} savings plan{userSavings.length === 1 ? '' : 's'} →
                   </button>
                 </div>
 
                 <div className="ef-card p-5 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Welcome Bonus &amp; Spins
+                      Investment Balance
                     </span>
-                    <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                      <Sparkles className="w-4 h-4" />
+                    <span className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                      <TrendingUp className="w-4 h-4" />
                     </span>
                   </div>
-                  <p className="font-mono text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                    {formatRwf(user.bonusBalanceRwf)}
+                  <p className="font-mono text-2xl font-bold text-blue-700 dark:text-blue-400 tabular-nums">
+                    {formatRwf(activeInvestmentsPrincipal)}
                   </p>
                   <button
                     type="button"
-                    onClick={() => handleSelectSection('spin')}
+                    onClick={() => handleSelectSection('invest')}
                     className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
-                    {user.spinCredits} Lucky Spin{user.spinCredits === 1 ? '' : 's'} available →
+                    ROI earned: {formatRwf(totalInvestmentRoiEarned)} →
                   </button>
                 </div>
+              </div>
 
-                <div className="ef-card p-5 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      Active Loan Balance
-                    </span>
-                    <span className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                      <Banknote className="w-4 h-4" />
-                    </span>
+              {/* Optional Promotional Welcome Bonus & Transparency Card */}
+              {bonusStatus !== 'credited' && (
+                <section className="ef-card p-5 sm:p-6 border-indigo-200/80 dark:border-indigo-500/30 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1 max-w-2xl">
+                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 inline-flex items-center gap-1.5">
+                        <Gift className="w-4 h-4" />
+                        <span>Optional Promotional Welcome Bonus ({formatRwf(settings.welcomeBonusRwf)})</span>
+                      </p>
+                      <h3 className="font-display text-base font-bold text-slate-950 dark:text-white">
+                        {bonusStatus === 'payment_submitted'
+                          ? 'Bonus Verification Submitted — Admin Review Pending'
+                          : `Claim an optional ${formatRwf(settings.welcomeBonusRwf)} promotional bonus`}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Your account is already active. If you choose to activate the promotional Welcome Bonus, a one-time verification fee of{' '}
+                        <strong>{formatRwf(settings.activationFeeRwf)}</strong> is paid to{' '}
+                        <strong>E-Finance Rwanda ({settings.momoPayCode})</strong> and verified by an administrator before the{' '}
+                        <strong>{formatRwf(settings.welcomeBonusRwf)}</strong> bonus is credited. Promotional bonus payouts carry a{' '}
+                        <strong>{settings.withdrawalFeePercent}%</strong> bonus withdrawal fee (0% bonus fee applies to your own earned or deposited funds).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBonusPanelExpanded((p) => !p)}
+                      className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl shrink-0 cursor-pointer"
+                    >
+                      {bonusPanelExpanded
+                        ? 'Hide Details'
+                        : bonusStatus === 'payment_submitted'
+                          ? 'View Receipt'
+                          : 'View Bonus Terms & Activate'}
+                    </button>
                   </div>
-                  <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-                    {formatRwf(activeLoanBalanceRwf)}
-                  </p>
-                  <div className="flex items-center justify-between gap-2">
-                    <StatusLabel
-                      label={
-                        user.kycStatus === 'approved'
-                          ? 'KYC Verified'
-                          : user.kycStatus === 'pending'
-                            ? 'KYC Pending'
-                            : 'KYC Required'
-                      }
-                      tone={
-                        user.kycStatus === 'approved'
-                          ? 'success'
-                          : user.kycStatus === 'pending'
-                            ? 'warning'
-                            : 'danger'
-                      }
-                    />
-                    {user.kycStatus !== 'approved' && (
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSection('kyc')}
-                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+
+                  {bonusStatus === 'payment_submitted' && (
+                    <div className="rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold">
+                          Pending Confirmation · Ref:{' '}
+                          <span className="font-mono">{user.activationPaymentRef || '—'}</span> · Phone:{' '}
+                          <span className="font-mono">{user.activationPaidPhone || user.phone}</span>
+                        </p>
+                        <p className="mt-0.5 text-amber-800 dark:text-amber-300">
+                          Bonus funds will appear in your wallet once E-Finance Admin confirms the MoMo transfer.
+                        </p>
+                      </div>
+                      <StatusLabel label="Pending Verification" tone="warning" />
+                    </div>
+                  )}
+
+                  {bonusStatus === 'rejected' && (
+                    <div className="rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 p-3 text-xs text-red-800 dark:text-red-300">
+                      Previous promotional bonus payment reference could not be verified. Your account stays fully active; you may submit a verified MoMo transaction ID below if you still wish to apply.
+                    </div>
+                  )}
+
+                  {bonusPanelExpanded && bonusStatus !== 'payment_submitted' && (
+                    <div className="pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                      <div className="lg:col-span-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-3 text-xs">
+                        <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <Info className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                          <span>Payment &amp; Eligibility Disclosure</span>
+                        </div>
+                        <ul className="space-y-1.5 text-slate-600 dark:text-slate-300">
+                          <li>
+                            • <strong>Recipient:</strong> E-Finance Rwanda (MoMo Pay Code <span className="font-mono">{settings.momoPayCode}</span>)
+                          </li>
+                          <li>
+                            • <strong>Fee Amount:</strong> {formatRwf(settings.activationFeeRwf)} (one-time optional bonus activation)
+                          </li>
+                          <li>
+                            • <strong>Bonus Reward:</strong> {formatRwf(settings.welcomeBonusRwf)} credited after manual confirmation
+                          </li>
+                          <li>
+                            • <strong>Referrer Reward:</strong> Gives your referrer +1 Lucky Spin &amp; commission upon confirmation
+                          </li>
+                        </ul>
+                        <div className="pt-2 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2">
+                          <a
+                            href={activationHref}
+                            className="h-9 px-3.5 btn-ef-primary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+                          >
+                            <PhoneCall className="w-3.5 h-3.5" />
+                            <span>Dial {activationCode}</span>
+                          </a>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(activationCode);
+                                setCopiedActCode(true);
+                                setTimeout(() => setCopiedActCode(false), 1800);
+                              } catch {
+                                // ignore
+                              }
+                            }}
+                            className="h-9 px-3 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>{copiedActCode ? 'Copied' : 'Copy Code'}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          setActError(null);
+                          setActSuccess(null);
+                          if (actRef.trim().length < 4) {
+                            setActError('Enter a valid Mobile Money transaction reference (at least 4 characters).');
+                            return;
+                          }
+                          setSubmittingAct(true);
+                          try {
+                            const err = await props.onSubmitActivationPayment(actPhone.trim(), actRef.trim());
+                            if (err) {
+                              setActError(err);
+                            } else {
+                              setActSuccess('Payment reference submitted for admin verification.');
+                              setActRef('');
+                            }
+                          } finally {
+                            setSubmittingAct(false);
+                          }
+                        }}
+                        className="lg:col-span-7 space-y-3"
                       >
-                        Verify →
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label htmlFor="bonus-act-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                              MoMo Phone Used *
+                            </label>
+                            <input
+                              id="bonus-act-phone"
+                              type="tel"
+                              value={actPhone}
+                              onChange={(e) => setActPhone(e.target.value)}
+                              required
+                              className="w-full h-10 px-3 text-sm font-mono ef-input"
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="bonus-act-ref" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                              MoMo Transaction ID / Ref *
+                            </label>
+                            <input
+                              id="bonus-act-ref"
+                              type="text"
+                              value={actRef}
+                              onChange={(e) => setActRef(e.target.value)}
+                              placeholder="e.g. MP260411..."
+                              required
+                              className="w-full h-10 px-3 text-sm font-mono ef-input"
+                            />
+                          </div>
+                        </div>
+                        {actError && <p className="text-xs font-medium text-red-700 dark:text-red-300">{actError}</p>}
+                        {actSuccess && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{actSuccess}</p>}
+                        <button
+                          type="submit"
+                          disabled={submittingAct}
+                          className="h-10 px-5 btn-ef-primary disabled:opacity-50 text-xs font-semibold rounded-xl cursor-pointer"
+                        >
+                          {submittingAct
+                            ? 'Submitting Reference…'
+                            : `Submit ${formatRwf(settings.activationFeeRwf)} Payment Reference`}
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Quick Actions Grid */}
+              <div className="ef-card p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                  <h3 className="text-sm font-bold text-slate-950 dark:text-white">
+                    Quick Financial Actions
+                  </h3>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">
+                    {user.spinCredits} Lucky Spin{user.spinCredits === 1 ? '' : 's'} available
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                  {[
+                    { id: 'send_money' as const, label: 'Send Money', icon: Send },
+                    { id: 'airtime' as const, label: 'Airtime & Data', icon: Smartphone },
+                    { id: 'exchange_usdt' as const, label: 'FX USD & USDT', icon: ArrowLeftRight },
+                    { id: 'invest' as const, label: 'Invest Plans', icon: TrendingUp },
+                    { id: 'videos' as const, label: 'Watch Videos', icon: Video },
+                    { id: 'quiz_bet' as const, label: '10s Quiz Bet', icon: Brain },
+                  ].map((qa) => {
+                    const Icon = qa.icon;
+                    return (
+                      <button
+                        key={qa.id}
+                        type="button"
+                        onClick={() => handleSelectSection(qa.id)}
+                        className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 flex flex-col items-start gap-2 text-left transition-all cursor-pointer"
+                      >
+                        <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center">
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <span className="text-xs font-semibold text-slate-900 dark:text-white">
+                          {qa.label}
+                        </span>
                       </button>
-                    )}
-                  </div>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Multi-Currency & Quick Services Strip */}
-              <div className="ef-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-6 text-xs">
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">USD Balance</span>
-                    <span className="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
-                      {formatUsd(user.walletBalanceUsd ?? 0)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">USDT Wallet</span>
-                    <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                      {formatUsdt(user.usdtBalance ?? 0)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 dark:text-slate-400 block">USDT Savings</span>
-                    <span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-400 tabular-nums">
-                      {formatUsdt(user.usdtSavingsBalance ?? 0)}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectSection('quiz_bet')}
-                    className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl cursor-pointer"
-                  >
-                    Play 10s Quiz Bet
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectSection('send_money')}
-                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
-                  >
-                    Send Money
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectSection('airtime')}
-                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
-                  >
-                    Buy Airtime / Data
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectSection('exchange_usdt')}
-                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
-                  >
-                    FX USD &amp; USDT
-                  </button>
-                </div>
-              </div>
-
-              {/* Daily Check-in Card (strict 24h) + Recent Activity */}
+              {/* Wallet Activity Chart (Real 7-Day Ledger SVG) + Daily Check-In */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <section className="lg:col-span-7 ef-card p-6 flex flex-col justify-between space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-950 dark:text-white">
+                        7-Day Wallet Activity
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Live credits and debits from your Firestore transaction history
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] font-medium">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block" />
+                        Credits
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400">
+                        <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500 inline-block" />
+                        Debits
+                      </span>
+                    </div>
+                  </div>
+
+                  {userTransactions.length === 0 ? (
+                    <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/30 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+                      Your 7-day wallet activity chart will populate automatically as you earn check-ins, watch videos, save, or send money.
+                    </div>
+                  ) : (
+                    <div className="w-full overflow-x-auto">
+                      <svg
+                        viewBox="0 0 420 150"
+                        className="w-full h-40 overflow-visible"
+                        role="img"
+                        aria-label="7-day credits and debits chart"
+                      >
+                        {[0, 0.5, 1].map((ratio) => {
+                          const y = 12 + (1 - ratio) * 108;
+                          return (
+                            <line
+                              key={ratio}
+                              x1={0}
+                              y1={y}
+                              x2={420}
+                              y2={y}
+                              stroke="currentColor"
+                              className="text-slate-200 dark:text-slate-800"
+                              strokeDasharray="3 3"
+                              strokeWidth={1}
+                            />
+                          );
+                        })}
+                        {activitySeries.days.map((day, idx) => {
+                          const groupX = idx * 60 + 14;
+                          const creditH = Math.max(
+                            day.credits > 0 ? 4 : 0,
+                            Math.round((day.credits / activitySeries.maxVal) * 104),
+                          );
+                          const debitH = Math.max(
+                            day.debits > 0 ? 4 : 0,
+                            Math.round((day.debits / activitySeries.maxVal) * 104),
+                          );
+                          return (
+                            <g key={day.key}>
+                              <rect
+                                x={groupX}
+                                y={120 - creditH}
+                                width={13}
+                                height={creditH}
+                                rx={3}
+                                className="fill-emerald-500"
+                              >
+                                <title>{`${day.label} Credits: ${formatRwf(day.credits)}`}</title>
+                              </rect>
+                              <rect
+                                x={groupX + 16}
+                                y={120 - debitH}
+                                width={13}
+                                height={debitH}
+                                rx={3}
+                                className="fill-indigo-500"
+                              >
+                                <title>{`${day.label} Debits: ${formatRwf(day.debits)}`}</title>
+                              </rect>
+                              <text
+                                x={groupX + 15}
+                                y={138}
+                                textAnchor="middle"
+                                className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono"
+                              >
+                                {day.label}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
+                    </div>
+                  )}
+                </section>
+
                 <section className="lg:col-span-5 bg-shifting-aurora text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg">
                   <div>
                     <p className="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
@@ -895,7 +1147,7 @@ export function UserDashboard(props: UserDashboardProps) {
                       Claim your {formatRwf(settings.dailyCheckInRwf)} every 24 hours
                     </h2>
                     <p className="text-xs text-indigo-100 mt-1.5 leading-relaxed">
-                      Every 24 hours you can claim {formatRwf(settings.dailyCheckInRwf)} directly to your Main Wallet balance.
+                      Every 24 hours you can claim {formatRwf(settings.dailyCheckInRwf)} directly to your Available Wallet balance.
                     </p>
                   </div>
                   <div className="mt-6">
@@ -941,52 +1193,53 @@ export function UserDashboard(props: UserDashboardProps) {
                     )}
                   </div>
                 </section>
-
-                <section className="lg:col-span-7 ef-card overflow-hidden">
-                  <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                      Recent activity
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectSection('transactions')}
-                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                    >
-                      View all →
-                    </button>
-                  </div>
-                  {userTransactions.length === 0 ? (
-                    <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                      No transactions recorded yet.
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
-                      {userTransactions.slice(0, 5).map((tx) => (
-                        <div key={tx.id} className="px-6 py-3.5 flex items-center justify-between gap-4">
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
-                              {tx.title}
-                            </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                              {tx.reference} · {formatDateTime(tx.timestamp)}
-                            </p>
-                          </div>
-                          <span
-                            className={`font-mono text-sm font-semibold tabular-nums whitespace-nowrap ${
-                              tx.direction === 'credit'
-                                ? 'text-emerald-700 dark:text-emerald-400'
-                                : 'text-slate-900 dark:text-slate-100'
-                            }`}
-                          >
-                            {tx.direction === 'credit' ? '+' : '-'}
-                            {formatRwf(tx.amountRwf)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
               </div>
+
+              {/* Recent Transactions */}
+              <section className="ef-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    Recent Transactions
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSection('transactions')}
+                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                  >
+                    Full ledger &amp; CSV →
+                  </button>
+                </div>
+                {userTransactions.length === 0 ? (
+                  <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                    No transactions recorded yet. Claim your daily check-in, watch an approved video, or start an investment plan to see real-time ledger updates.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {userTransactions.slice(0, 6).map((tx) => (
+                      <div key={tx.id} className="px-6 py-3.5 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                            {tx.title}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                            {tx.reference} · {tx.category} · {formatDateTime(tx.timestamp)}
+                          </p>
+                        </div>
+                        <span
+                          className={`font-mono text-sm font-semibold tabular-nums whitespace-nowrap ${
+                            tx.direction === 'credit'
+                              ? 'text-emerald-700 dark:text-emerald-400'
+                              : 'text-slate-900 dark:text-slate-100'
+                          }`}
+                        >
+                          {tx.direction === 'credit' ? '+' : '-'}
+                          {formatRwf(tx.amountRwf)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             </div>
           )}
 
@@ -1243,25 +1496,29 @@ export function UserDashboard(props: UserDashboardProps) {
             <div className="ef-card p-6 max-w-3xl space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-4">
-                  {user.photoDataUrl && (
+                  {user.photoDataUrl ? (
                     <img
                       src={user.photoDataUrl}
-                      alt={`${user.firstName} ${user.secondName}`}
+                      alt={fullName}
                       className="w-20 h-20 rounded-2xl object-cover border border-slate-300 dark:border-slate-700"
                     />
+                  ) : (
+                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white text-xl font-bold flex items-center justify-center shrink-0">
+                      {initials}
+                    </div>
                   )}
                   <div>
                     <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                      {user.firstName} {user.secondName}
+                      {fullName}
                     </h2>
                     <p className="font-mono text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {user.accountNumber}
+                      {user.accountNumber} · Ref: {user.referralCode}
                     </p>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-3 py-1.5 rounded-xl">
                   <Lock className="w-3.5 h-3.5" />
-                  <span>Photo &amp; ID Locked (Admin Only Edit)</span>
+                  <span>Identity Fields Protected (Admin Verified)</span>
                 </span>
               </div>
 
@@ -1279,22 +1536,25 @@ export function UserDashboard(props: UserDashboardProps) {
                     Gender &amp; Date of Birth
                   </span>
                   <span className="text-slate-900 dark:text-white">
-                    {user.gender} · {user.dateOfBirth}
+                    {user.dateOfBirth ? `${user.gender} · ${user.dateOfBirth}` : 'Not provided (optional until KYC)'}
                   </span>
                 </div>
                 <div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 block">
                     National ID Number
                   </span>
-                  <span className="font-mono text-slate-900 dark:text-white">{user.idNumber}</span>
+                  <span className="font-mono text-slate-900 dark:text-white">
+                    {user.kycData?.nationalId || user.idNumber || 'Complete via Rwanda KYC'}
+                  </span>
                 </div>
                 <div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 block">
-                    Education Background ({user.education.type})
+                    Education Background
                   </span>
                   <span className="text-slate-900 dark:text-white">
-                    {user.education.institutionName} · {user.education.levelOrClass} ·{' '}
-                    {user.education.facultyOrCombination}
+                    {user.education?.institutionName
+                      ? `${user.education.type} — ${user.education.institutionName} (${user.education.levelOrClass || '—'}, ${user.education.facultyOrCombination || '—'})`
+                      : 'Not provided'}
                   </span>
                 </div>
                 <div>
@@ -1302,11 +1562,11 @@ export function UserDashboard(props: UserDashboardProps) {
                     Place of Birth &amp; Residence
                   </span>
                   <span className="text-slate-900 dark:text-white">
-                    Born: {user.residence.placeOfBirth}
-                    {user.residence.akarere ? ` · ${user.residence.akarere}` : ''}
-                    {user.residence.umurenge ? ` / ${user.residence.umurenge}` : ''}
-                    {user.residence.akagari ? ` / ${user.residence.akagari}` : ''}
-                    {user.residence.umudugudu ? ` / ${user.residence.umudugudu}` : ''}
+                    {user.kycData
+                      ? `${user.kycData.province} · ${user.kycData.akarere} / ${user.kycData.umurenge}`
+                      : user.residence?.akarere
+                        ? `Born: ${user.residence.placeOfBirth || 'Rwanda'} · ${user.residence.akarere} / ${user.residence.umurenge ?? '-'}`
+                        : user.residence?.placeOfBirth || 'Rwanda'}
                   </span>
                 </div>
               </div>
@@ -1340,6 +1600,89 @@ export function UserDashboard(props: UserDashboardProps) {
           })}
         </nav>
       </div>
+
+      {/* Real Funding & Deposit Channels Modal */}
+      {depositModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deposit-channels-title"
+        >
+          <div className="ef-card max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+              <div>
+                <h2 id="deposit-channels-title" className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                  Fund &amp; Grow Your Wallet
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Select a verified E-Finance Rwanda deposit or earning channel
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDepositModalOpen(false)}
+                aria-label="Close deposit channels"
+                className="w-8 h-8 rounded-xl inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              {[
+                {
+                  title: 'Investment Plan Deposit (MoMo)',
+                  desc: `Activate a verified daily-ROI investment tier using MoMo code ${settings.momoPayCode}.`,
+                  target: 'invest' as const,
+                  icon: TrendingUp,
+                },
+                {
+                  title: 'USDT Deposit via Binance',
+                  desc: 'Submit a USDT BEP20/TRC20 deposit reference and convert to RWF anytime.',
+                  target: 'exchange_usdt' as const,
+                  icon: ArrowLeftRight,
+                },
+                {
+                  title: 'Earn via Short Videos & Paid Tasks',
+                  desc: 'Watch approved videos in-app or complete creator tasks for instant RWF.',
+                  target: 'videos' as const,
+                  icon: Video,
+                },
+                {
+                  title: 'Receive P2P Wallet Transfer',
+                  desc: `Share your wallet address (${user.accountNumber}) to receive RWF from any member.`,
+                  target: 'send_money' as const,
+                  icon: Plus,
+                },
+              ].map((ch) => {
+                const Icon = ch.icon;
+                return (
+                  <button
+                    key={ch.target}
+                    type="button"
+                    onClick={() => {
+                      setDepositModalOpen(false);
+                      handleSelectSection(ch.target);
+                    }}
+                    className="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 hover:border-indigo-400 dark:hover:border-indigo-500/60 flex items-start gap-3 text-left cursor-pointer transition-colors"
+                  >
+                    <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">{ch.title}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        {ch.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

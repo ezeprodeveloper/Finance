@@ -1017,14 +1017,25 @@ export function UserWithdrawalsView({
   onGoToKyc,
   onRequestWithdrawal,
 }: UserWithdrawalsViewProps) {
-  const isFirstBonusWithdrawal = !user.hasCompletedFirstWithdrawal;
+  const activeBonusRwf =
+    !user.hasCompletedFirstWithdrawal && user.bonusBalanceRwf > 0
+      ? Math.min(user.walletBalanceRwf, user.bonusBalanceRwf)
+      : 0;
+  const earnedDepositedRwf = Math.max(0, user.walletBalanceRwf - activeBonusRwf);
+  const canUseBonusOnFirst = activeBonusRwf > 0;
 
   const [network, setNetwork] = useState<'MTN Rwanda' | 'Airtel / Tigo Rwanda'>('MTN Rwanda');
   const [destinationType, setDestinationType] = useState<'Phone Number' | 'MoMo Pay Code'>('Phone Number');
   const [destinationValue, setDestinationValue] = useState(user.phone);
-  const [registeredNames, setRegisteredNames] = useState(`${user.firstName} ${user.secondName}`);
+  const [registeredNames, setRegisteredNames] = useState(
+    `${user.firstName} ${user.secondName}`.trim(),
+  );
   const [amount, setAmount] = useState(
-    isFirstBonusWithdrawal ? String(settings.welcomeBonusRwf) : String(settings.subsequentMinWithdrawalRwf),
+    earnedDepositedRwf >= settings.subsequentMinWithdrawalRwf
+      ? String(settings.subsequentMinWithdrawalRwf)
+      : canUseBonusOnFirst
+        ? String(activeBonusRwf)
+        : String(settings.subsequentMinWithdrawalRwf),
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1056,8 +1067,13 @@ export function UserWithdrawalsView({
   }
 
   const gross = Math.max(0, Math.round(Number(amount) || 0));
-  const appliedFeePercent = isFirstBonusWithdrawal ? settings.withdrawalFeePercent : 0;
-  const feeRwf = Math.round((gross * appliedFeePercent) / 100);
+  const bonusPortionUsedRwf = Math.max(0, gross - earnedDepositedRwf);
+  const earnedPortionUsedRwf = Math.max(0, gross - bonusPortionUsedRwf);
+  const usesBonusPortion = bonusPortionUsedRwf > 0;
+  const appliedFeePercent = usesBonusPortion ? settings.withdrawalFeePercent : 0;
+  const feeRwf = usesBonusPortion
+    ? Math.round((bonusPortionUsedRwf * settings.withdrawalFeePercent) / 100)
+    : 0;
   const netRwf = Math.max(0, gross - feeRwf);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1080,15 +1096,15 @@ export function UserWithdrawalsView({
       return;
     }
 
-    if (isFirstBonusWithdrawal) {
+    if (usesBonusPortion) {
       if (gross < 100) {
-        setError('First bonus withdrawal minimum is 100 RWF.');
+        setError('Minimum withdrawal when using promotional bonus funds is 100 RWF.');
         return;
       }
     } else {
       if (gross < settings.subsequentMinWithdrawalRwf) {
         setError(
-          `Minimum withdrawal is ${formatRwf(settings.subsequentMinWithdrawalRwf)}.`,
+          `Minimum withdrawal from earned/deposited balance is ${formatRwf(settings.subsequentMinWithdrawalRwf)}.`,
         );
         return;
       }
@@ -1116,7 +1132,7 @@ export function UserWithdrawalsView({
         feePercent: appliedFeePercent,
         feeRwf,
         netAmountRwf: netRwf,
-        isFirstBonusWithdrawal,
+        isFirstBonusWithdrawal: usesBonusPortion,
       });
       if (err) {
         setError(err);
@@ -1141,24 +1157,26 @@ export function UserWithdrawalsView({
             Withdraw to Mobile Money
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Available balance:{' '}
+            Total wallet:{' '}
             <strong className="font-mono text-slate-950 dark:text-white tabular-nums">
               {formatRwf(user.walletBalanceRwf)}
-            </strong>
+            </strong>{' '}
+            ({formatRwf(earnedDepositedRwf)} earned/deposited · {formatRwf(activeBonusRwf)} active bonus)
           </p>
         </div>
 
-        <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
-          {isFirstBonusWithdrawal ? (
-            <span>
-              <strong>First Withdrawal (Welcome Bonus):</strong> A {settings.withdrawalFeePercent}% fee applies automatically. Subsequent withdrawals allow{' '}
-              {formatRwf(settings.subsequentMinWithdrawalRwf)} – {formatRwf(settings.subsequentMaxWithdrawalRwf)}.
-            </span>
-          ) : (
-            <span>
-              <strong>Standard Withdrawal Limits:</strong> Minimum {formatRwf(settings.subsequentMinWithdrawalRwf)} · Maximum{' '}
-              {formatRwf(settings.subsequentMaxWithdrawalRwf)} per transaction.
-            </span>
+        <div className="mt-4 px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+          <p className="font-semibold text-slate-900 dark:text-white">
+            Transparent Withdrawal Fee Rules
+          </p>
+          <p>
+            • <strong>Earned &amp; Deposited Balance:</strong> 0% promotional fee (limits{' '}
+            {formatRwf(settings.subsequentMinWithdrawalRwf)} – {formatRwf(settings.subsequentMaxWithdrawalRwf)}).
+          </p>
+          {activeBonusRwf > 0 && (
+            <p>
+              • <strong>Promotional Welcome Bonus ({formatRwf(activeBonusRwf)}):</strong> Only the bonus portion used carries a one-time {settings.withdrawalFeePercent}% fee (min 100 RWF).
+            </p>
           )}
         </div>
 
@@ -1256,8 +1274,8 @@ export function UserWithdrawalsView({
             <input
               id="wd-amt"
               type="number"
-              min={isFirstBonusWithdrawal ? 100 : settings.subsequentMinWithdrawalRwf}
-              max={isFirstBonusWithdrawal ? undefined : settings.subsequentMaxWithdrawalRwf}
+              min={canUseBonusOnFirst ? 100 : settings.subsequentMinWithdrawalRwf}
+              max={usesBonusPortion ? undefined : settings.subsequentMaxWithdrawalRwf}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
@@ -1267,14 +1285,20 @@ export function UserWithdrawalsView({
 
           <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-1.5 text-xs">
             <div className="flex justify-between text-slate-600 dark:text-slate-300">
-              <span>Deducted from wallet</span>
-              <span className="font-mono tabular-nums">{formatRwf(gross)}</span>
+              <span>Earned / Deposited Portion (0% fee)</span>
+              <span className="font-mono tabular-nums">{formatRwf(earnedPortionUsedRwf)}</span>
             </div>
+            {usesBonusPortion && (
+              <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                <span>Promotional Bonus Portion</span>
+                <span className="font-mono tabular-nums">{formatRwf(bonusPortionUsedRwf)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-amber-700 dark:text-amber-400">
               <span>
-                {isFirstBonusWithdrawal
-                  ? `First Bonus Withdrawal Fee (${settings.withdrawalFeePercent}%)`
-                  : 'Standard Withdrawal Fee (0%)'}
+                {usesBonusPortion
+                  ? `Bonus Fee (${settings.withdrawalFeePercent}% of ${formatRwf(bonusPortionUsedRwf)})`
+                  : 'Promotional Bonus Fee (0%)'}
               </span>
               <span className="font-mono tabular-nums">-{formatRwf(feeRwf)}</span>
             </div>
@@ -1292,7 +1316,7 @@ export function UserWithdrawalsView({
             disabled={submitting}
             className="w-full h-10 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
           >
-            {submitting ? 'Submitting Withdrawal...' : 'Request Withdrawal'}
+            {submitting ? 'Submitting Withdrawal...' : 'Confirm & Request Withdrawal'}
           </button>
         </form>
       </section>

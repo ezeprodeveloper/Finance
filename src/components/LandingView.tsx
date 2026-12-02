@@ -38,8 +38,8 @@ interface LandingViewProps {
 
 const FAQ_ITEMS = [
   {
-    q: 'How do I create and activate an E-Finance Rwanda account?',
-    a: 'Complete the 3-step registration with your personal details, education track, and identification photo. Once approved by E-Finance Admin, pay the one-time activation fee to unlock your wallet, welcome bonus, and full member dashboard.',
+    q: 'How do I create and start using an E-Finance Rwanda account?',
+    a: 'Complete the fast single-step Create Account form with your full name, email address, Rwanda (+250) phone number, and a strong password. Your member dashboard opens immediately with zero waiting for manual registration approval.',
   },
   {
     q: 'How do Savings, Loans, and Rwanda KYC work?',
@@ -576,23 +576,23 @@ export function LandingView({
               {[
                 {
                   num: '01',
-                  title: '3-Step Registration',
-                  desc: 'Provide Personal ID & locked photo, Education (University or A-Level), and Place of Birth & Residence.',
+                  title: 'Instant Account Setup',
+                  desc: 'Create your account in one simple step with your full name, email, Rwanda phone (+250), and password.',
                 },
                 {
                   num: '02',
-                  title: 'Account Review',
-                  desc: 'E-Finance reviews your profile details and identification photo before enabling account activation.',
+                  title: 'Direct Wallet Access',
+                  desc: 'Sign straight into your dashboard to check in daily, watch verified short videos, complete tasks, and manage FX.',
                 },
                 {
                   num: '03',
-                  title: 'Dashboard Activation',
-                  desc: 'Complete account activation from your onboarding screen to unlock your wallet, bonus, and daily check-ins.',
+                  title: 'Transparent Welcome Bonus',
+                  desc: 'Optional promotional welcome bonus clearly shows all fee rules, eligibility terms, and verification status upfront.',
                 },
                 {
                   num: '04',
                   title: 'Rwanda KYC & Payouts',
-                  desc: 'Submit Rwanda KYC details to unlock Savings Vault, Loans, and MTN/Airtel Mobile Money cashouts.',
+                  desc: 'Verify Rwanda KYC inside your portal to unlock protected Savings Vault, Loans, and Mobile Money payouts.',
                 },
               ].map((step) => (
                 <div
