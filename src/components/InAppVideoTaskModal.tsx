@@ -197,26 +197,26 @@ export function InAppVideoTaskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={`In-app video player: ${title}`}
     >
-      <div className="w-full max-w-3xl bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div className="w-full max-w-3xl ef-card overflow-hidden shadow-2xl my-auto">
         {/* Header */}
-        <div className="px-4 sm:px-6 py-4 bg-[#071B38] text-white flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 bg-gradient-to-r from-indigo-950 via-violet-900 to-blue-900 text-white flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-300">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
               <span>E-Finance In-App Verified Player · No External Redirect</span>
             </div>
             <h2 className="font-display text-base sm:text-lg font-bold truncate mt-0.5">{title}</h2>
-            {subtitle && <p className="text-xs text-slate-300 truncate">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-indigo-200 truncate">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-3 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 shrink-0"
+            className="h-9 px-3 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back</span>
@@ -226,20 +226,20 @@ export function InAppVideoTaskModal({
         {/* Body */}
         <div className="p-4 sm:p-6 space-y-4">
           {initializing ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-slate-600 text-xs">
-              <Loader2 className="w-7 h-7 animate-spin text-[#071B38]" />
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-slate-600 dark:text-slate-300 text-xs">
+              <Loader2 className="w-7 h-7 animate-spin text-indigo-600 dark:text-indigo-400" />
               <span>Preparing secure viewing timer ({safeReqSec}s required)…</span>
             </div>
           ) : initError ? (
-            <div className="p-5 bg-red-50 border border-red-200 rounded-xl space-y-3 text-xs text-red-900">
+            <div className="p-5 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl space-y-3 text-xs text-red-900 dark:text-red-200">
               <div className="flex items-start gap-2.5">
-                <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed font-medium">{initError}</p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 px-4 bg-[#071B38] text-white rounded-lg text-xs font-semibold"
+                className="h-9 px-4 btn-ef-primary rounded-xl text-xs font-semibold cursor-pointer"
               >
                 Return to Previous Page
               </button>
@@ -262,65 +262,67 @@ export function InAppVideoTaskModal({
               />
 
               {/* Live Watch Timer Progress Bar */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-semibold text-slate-900">
+                  <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
                     {completedBanner ? (
                       <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                        <span className="text-emerald-800">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-emerald-800 dark:text-emerald-300">
                           Required {displayedRequired}s completed! Returning to claim reward…
                         </span>
                       </>
                     ) : verifyingCompletion ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-[#071B38]" />
+                        <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-indigo-400" />
                         <span>Verifying watch session with E-Finance server…</span>
                       </>
                     ) : !isTabVisible ? (
                       <>
-                        <PauseCircle className="w-4 h-4 text-amber-700" />
-                        <span className="text-amber-800">
+                        <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-amber-800 dark:text-amber-300">
                           Tab inactive — keep this page visible to count watch time
                         </span>
                       </>
                     ) : !isPlaying ? (
                       <>
-                        <Clock className="w-4 h-4 text-amber-700" />
-                        <span className="text-amber-800">
+                        <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                        <span className="text-amber-800 dark:text-amber-300">
                           Press Play on the video ({remaining}s remaining)
                         </span>
                       </>
                     ) : (
                       <>
-                        <Clock className="w-4 h-4 text-emerald-700 animate-pulse" />
-                        <span className="text-emerald-800">
+                        <Clock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 animate-pulse" />
+                        <span className="text-emerald-800 dark:text-emerald-300">
                           Counting active playback · {remaining}s remaining before auto-return
                         </span>
                       </>
                     )}
                   </div>
-                  <span className="font-mono font-bold text-[#071B38] tabular-nums">
+                  <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300 tabular-nums">
                     {clampedWatched}s / {displayedRequired}s
                   </span>
                 </div>
 
-                <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div className="h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${
-                      completedBanner ? 'bg-emerald-600' : 'bg-[#071B38]'
+                      completedBanner
+                        ? 'bg-emerald-600'
+                        : 'bg-gradient-to-r from-indigo-600 to-blue-600'
                     }`}
                     style={{ width: `${completedBanner ? 100 : progressPct}%` }}
                   />
                 </div>
 
                 {seekWarning && (
-                  <p className="text-[11px] font-medium text-amber-800">
+                  <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
                     Skipping forward is disabled while the required viewing countdown is active.
                   </p>
                 )}
 
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   Refreshing, pausing, or leaving before {displayedRequired}s completes will not unlock the Claim Reward button. Once {displayedRequired}s finishes, this player returns you automatically to the task page.
                 </p>
               </div>

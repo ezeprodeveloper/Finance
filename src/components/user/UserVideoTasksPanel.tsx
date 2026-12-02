@@ -250,15 +250,20 @@ export function UserVideosView({
     activeCampaigns.find((c) => !c.watchedByUserIds.includes(user.id) && Boolean(getVerifiedSig(c.id))) ??
     null;
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-slate-200/80 dark:bg-slate-800 rounded-xl">
           <button
             type="button"
             onClick={() => setTab('watch')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              tab === 'watch' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              tab === 'watch'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Watch Short Videos &amp; Earn
@@ -266,25 +271,27 @@ export function UserVideosView({
           <button
             type="button"
             onClick={() => setTab('upload')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              tab === 'upload' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              tab === 'upload'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Upload Video Campaign
           </button>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           In-app verified player · One claim per user · Min rate {formatRwf(settings.minVideoRewardRwf)}/view
         </p>
       </div>
 
       {notice && (
-        <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+        <div className="px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-medium text-emerald-800 dark:text-emerald-300">
           {notice}
         </div>
       )}
       {error && (
-        <div className="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+        <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-800 dark:text-red-300">
           {error}
         </div>
       )}
@@ -292,16 +299,18 @@ export function UserVideosView({
       {tab === 'watch' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Active Video List */}
-          <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Available short videos</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+          <section className="lg:col-span-7 ef-card divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Available short videos
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Click Watch Video to open the in-app player. Complete the required seconds to return automatically and unlock Claim Reward.
               </p>
             </div>
 
             {activeCampaigns.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 No active video campaigns are published right now. Upload a video campaign or wait for Admin approvals.
               </div>
             ) : (
@@ -316,48 +325,54 @@ export function UserVideosView({
                   <div
                     key={camp.id}
                     className={`p-5 space-y-3 transition-colors ${
-                      highlightedVideoId === camp.id && !alreadyWatched ? 'bg-emerald-50/50' : ''
+                      highlightedVideoId === camp.id && !alreadyWatched
+                        ? 'bg-emerald-50/50 dark:bg-emerald-500/10'
+                        : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-sm font-semibold text-slate-900">{camp.title}</h3>
-                        <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          {camp.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
                           <span>By {camp.creatorName}</span>
                           <span>·</span>
                           <span>{viewsLeft} views remaining</span>
                           <span>·</span>
-                          <span className="inline-flex items-center gap-1 font-mono text-[#071B38] font-medium">
+                          <span className="inline-flex items-center gap-1 font-mono text-indigo-700 dark:text-indigo-400 font-medium">
                             <Clock className="w-3 h-3" />
                             {reqSec}s required
                           </span>
                         </p>
                       </div>
-                      <span className="font-mono text-sm font-semibold text-emerald-700 tabular-nums shrink-0">
+                      <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
                         +{formatRwf(camp.rewardPerViewRwf)}
                       </span>
                     </div>
                     {camp.description && (
-                      <p className="text-xs text-slate-600 leading-relaxed">{camp.description}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {camp.description}
+                      </p>
                     )}
 
                     <div className="pt-1 flex flex-wrap items-center gap-2.5">
                       {alreadyWatched ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-3 py-1.5 rounded-xl">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           <span>Claimed &amp; credited (1 view limit per user)</span>
                         </span>
                       ) : verifiedSig ? (
                         <>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-                            <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                            <ShieldCheck className="w-4 h-4" />
                             <span>{reqSec}s verified!</span>
                           </span>
                           <button
                             type="button"
                             disabled={isClaimingThis}
                             onClick={() => void handleClaimReward(camp, verifiedSig)}
-                            className="h-9 px-4 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 shadow-xs"
+                            className="h-9 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
                           >
                             {isClaimingThis ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -379,7 +394,7 @@ export function UserVideosView({
                             setNotice(null);
                             setModalVideo(camp);
                           }}
-                          className="h-9 px-3.5 bg-[#071B38] hover:bg-[#0c2954] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
+                          className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5" />
                           <span>Watch Video Inside App ({reqSec}s)</span>
@@ -393,16 +408,18 @@ export function UserVideosView({
           </section>
 
           {/* Right Status & Claim Panel */}
-          <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 h-fit space-y-4">
+          <section className="lg:col-span-5 ef-card p-6 h-fit space-y-4">
             {highlightedCamp && !highlightedCamp.watchedByUserIds.includes(user.id) && getVerifiedSig(highlightedCamp.id) ? (
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-                  <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold">
+                <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 space-y-2">
+                  <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Viewing Completed &amp; Verified!</span>
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900">{highlightedCamp.title}</h3>
-                  <p className="text-xs text-slate-600">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {highlightedCamp.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     You completed the full {highlightedCamp.requiredWatchSeconds ?? 15}s required playback inside E-Finance. Claim your reward below.
                   </p>
                   <button
@@ -412,7 +429,7 @@ export function UserVideosView({
                       const sig = getVerifiedSig(highlightedCamp.id);
                       if (sig) void handleClaimReward(highlightedCamp, sig);
                     }}
-                    className="w-full h-10 px-4 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-2 mt-1"
+                    className="w-full h-10 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2 mt-1 cursor-pointer"
                   >
                     {claimingCampaignId === highlightedCamp.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -428,10 +445,12 @@ export function UserVideosView({
                 </div>
               </div>
             ) : (
-              <div className="py-8 text-center space-y-2.5">
-                <Video className="w-8 h-8 text-slate-300 mx-auto" />
-                <p className="text-sm font-semibold text-slate-800">How Verified Video Rewards Work</p>
-                <ol className="text-xs text-slate-500 text-left space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div className="py-6 text-center space-y-3">
+                <Video className="w-8 h-8 text-indigo-500 dark:text-indigo-400 mx-auto" />
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  How Verified Video Rewards Work
+                </p>
+                <ol className="text-xs text-slate-600 dark:text-slate-300 text-left space-y-1.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
                   <li>1. Tap <strong>Watch Video Inside App</strong> on any active campaign.</li>
                   <li>2. Watch the full required seconds inside E-Finance without leaving or skipping ahead.</li>
                   <li>3. When the countdown reaches 0s, you return automatically and the <strong>Claim Reward</strong> button unlocks.</li>
@@ -443,17 +462,19 @@ export function UserVideosView({
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Upload Video Form */}
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6">
-            <div className="pb-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Upload short video campaign</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+          <section className="lg:col-span-6 ef-card p-6">
+            <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Upload short video campaign
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Set reward per view (min {formatRwf(settings.minVideoRewardRwf)}), required watch seconds, target viewers, and pay via {settings.momoPayCode}*amount#.
               </p>
             </div>
 
             <form onSubmit={handleSubmitCampaign} className="mt-4 space-y-4">
               <div>
-                <label htmlFor="vid-title" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="vid-title" className={labelClass}>
                   Video title *
                 </label>
                 <input
@@ -462,12 +483,12 @@ export function UserVideosView({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="vid-desc" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="vid-desc" className={labelClass}>
                   Description
                 </label>
                 <textarea
@@ -475,14 +496,16 @@ export function UserVideosView({
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="w-full p-3 text-sm ef-input"
                 />
               </div>
 
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800">Short video source *</span>
-                  <label className="cursor-pointer px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 hover:bg-slate-100">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                    Short video source *
+                  </span>
+                  <label className="cursor-pointer px-3 py-1.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{videoFile ? 'Replace Video File' : 'Upload Video (max 6 MB)'}</span>
                     <input
@@ -494,14 +517,14 @@ export function UserVideosView({
                   </label>
                 </div>
                 {videoFile && (
-                  <div className="flex items-center justify-between gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-2">
                     <span className="truncate font-medium">
                       Ready: {videoFile.name} ({formatBytes(videoFile.size)})
                     </span>
                     <button
                       type="button"
                       onClick={clearSelectedFile}
-                      className="text-slate-600 hover:text-red-700 shrink-0"
+                      className="text-slate-600 dark:text-slate-300 hover:text-red-600 shrink-0"
                       title="Remove selected file"
                     >
                       <X className="w-4 h-4" />
@@ -514,11 +537,11 @@ export function UserVideosView({
                     controls
                     playsInline
                     preload="metadata"
-                    className="w-full max-h-40 rounded-lg bg-black border border-slate-200"
+                    className="w-full max-h-40 rounded-xl bg-black border border-slate-200 dark:border-slate-700"
                   />
                 )}
                 <div>
-                  <label htmlFor="vid-url" className="block text-[11px] text-slate-500 mb-1">
+                  <label htmlFor="vid-url" className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                     Or paste YouTube, Vimeo, Google Drive, or direct MP4/WebM video URL
                   </label>
                   <input
@@ -530,14 +553,14 @@ export function UserVideosView({
                       setVideoUrl(e.target.value);
                     }}
                     placeholder="https://youtube.com/... or https://.../video.mp4"
-                    className="w-full h-9 px-3 text-xs bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className="w-full h-9 px-3 text-xs ef-input"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="vid-req-sec" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="vid-req-sec" className={labelClass}>
                     Required seconds *
                   </label>
                   <input
@@ -548,11 +571,11 @@ export function UserVideosView({
                     value={requiredWatchSeconds}
                     onChange={(e) => setRequiredWatchSeconds(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="vid-reward" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="vid-reward" className={labelClass}>
                     Reward / view (RWF) *
                   </label>
                   <input
@@ -563,11 +586,11 @@ export function UserVideosView({
                     value={rewardPerView}
                     onChange={(e) => setRewardPerView(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="vid-viewers" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="vid-viewers" className={labelClass}>
                     Target viewers *
                   </label>
                   <input
@@ -577,22 +600,22 @@ export function UserVideosView({
                     value={targetViewers}
                     onChange={(e) => setTargetViewers(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                 </div>
               </div>
 
               {/* Payment Code Instruction */}
-              <div className="bg-[#071B38] text-white rounded-xl p-4 space-y-2.5">
+              <div className="bg-shifting-aurora text-white rounded-2xl p-4 space-y-2.5 shadow-md">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-300">Total Campaign Cost</span>
-                  <span className="font-mono text-base font-semibold text-emerald-300 tabular-nums">
+                  <span className="text-xs text-indigo-200">Total Campaign Cost</span>
+                  <span className="font-mono text-base font-bold text-emerald-300 tabular-nums">
                     {formatRwf(totalCost)}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] text-slate-300">Tap USSD or Copy Code to Pay:</p>
+                    <p className="text-[11px] text-indigo-200">Tap USSD or Copy Code to Pay:</p>
                     <a
                       href={payHref}
                       className="font-mono text-base font-bold text-emerald-300 hover:underline inline-flex items-center gap-1.5 tabular-nums mt-0.5"
@@ -604,7 +627,7 @@ export function UserVideosView({
                   <div className="flex items-center gap-2">
                     <a
                       href={payHref}
-                      className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-xs font-semibold inline-flex items-center gap-1"
+                      className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       <span>Dial USSD</span>
@@ -612,7 +635,7 @@ export function UserVideosView({
                     <button
                       type="button"
                       onClick={handleCopyCode}
-                      className="h-8 px-3 bg-white/10 hover:bg-white/20 rounded-md text-xs font-semibold inline-flex items-center gap-1"
+                      className="h-8 px-3 bg-white/15 hover:bg-white/25 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{copiedCode ? 'Copied' : 'Copy'}</span>
@@ -622,7 +645,7 @@ export function UserVideosView({
               </div>
 
               <div>
-                <label htmlFor="vid-payref" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="vid-payref" className={labelClass}>
                   MoMo Payment Reference / Sender Phone *
                 </label>
                 <input
@@ -632,19 +655,19 @@ export function UserVideosView({
                   onChange={(e) => setPaymentRef(e.target.value)}
                   placeholder="Enter MoMo Transaction ID after dialing payment code"
                   required
-                  className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 
               {uploadProgress && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                     <span>{uploadProgress.stage}</span>
                     <span className="font-mono">{uploadProgress.percent}%</span>
                   </div>
-                  <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#071B38] transition-all duration-300"
+                      className="h-full bg-indigo-600 transition-all duration-300"
                       style={{ width: `${uploadProgress.percent}%` }}
                     />
                   </div>
@@ -654,7 +677,7 @@ export function UserVideosView({
               <button
                 type="submit"
                 disabled={submittingVideo}
-                className="w-full h-10 px-4 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-60 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                className="w-full h-10 px-4 btn-ef-primary disabled:opacity-60 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submittingVideo ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -671,22 +694,26 @@ export function UserVideosView({
           </section>
 
           {/* My Uploaded Video Campaigns */}
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden h-fit">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Your uploaded video campaigns</h2>
+          <section className="lg:col-span-6 ef-card overflow-hidden h-fit">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Your uploaded video campaigns
+              </h2>
             </div>
             {myCampaigns.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 You have not uploaded any short video campaigns yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {myCampaigns.map((camp) => (
                   <div key={camp.id} className="p-5 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-slate-900">{camp.title}</h3>
-                        <p className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                          {camp.title}
+                        </h3>
+                        <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                           {camp.watchedByUserIds.length}/{camp.targetViewers} views ·{' '}
                           {camp.requiredWatchSeconds ?? 15}s req · {formatRwf(camp.rewardPerViewRwf)}
                           /view
@@ -993,15 +1020,20 @@ export function UserTasksView({
   );
   const selectedTaskVerifiedSig = selectedTask ? getTaskVerifiedSig(selectedTask.id) : undefined;
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg">
+        <div className="flex items-center gap-1 p-1 bg-slate-200/80 dark:bg-slate-800 rounded-xl">
           <button
             type="button"
             onClick={() => setTab('browse')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              tab === 'browse' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              tab === 'browse'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Available Tasks
@@ -1009,38 +1041,42 @@ export function UserTasksView({
           <button
             type="button"
             onClick={() => setTab('create')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-              tab === 'create' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
+              tab === 'create'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Create &amp; Fund a Task
           </button>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           In-app video verification &amp; Admin requirement review · 1 claim per user
         </p>
       </div>
 
       {notice && (
-        <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+        <div className="px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-xs font-medium text-emerald-800 dark:text-emerald-300">
           {notice}
         </div>
       )}
       {error && (
-        <div className="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+        <div className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-800 dark:text-red-300">
           {error}
         </div>
       )}
 
       {tab === 'browse' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
-            <div className="px-5 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Active tasks from creators</h2>
+          <section className="lg:col-span-7 ef-card divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Active tasks from creators
+              </h2>
             </div>
 
             {activeTasks.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 No active tasks available right now.
               </div>
             ) : (
@@ -1055,35 +1091,39 @@ export function UserTasksView({
                   <div
                     key={task.id}
                     className={`p-5 space-y-2.5 transition-colors ${
-                      selectedTask?.id === task.id && !submitted ? 'bg-slate-50/80' : ''
+                      selectedTask?.id === task.id && !submitted
+                        ? 'bg-indigo-50/40 dark:bg-indigo-500/10'
+                        : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-sm font-semibold text-slate-900">{task.title}</h3>
+                          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                            {task.title}
+                          </h3>
                           {hasVideo && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[11px] font-mono font-semibold text-blue-900">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-[11px] font-mono font-semibold text-indigo-800 dark:text-indigo-300">
                               <Video className="w-3 h-3" />
                               In-App Video ({reqSec}s)
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           Posted by {task.creatorName} · {spotsLeft} spots left
                         </p>
                       </div>
-                      <span className="font-mono text-sm font-semibold text-emerald-700 tabular-nums shrink-0">
+                      <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
                         +{formatRwf(task.rewardPerCompletionRwf)}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-3 leading-relaxed">
+                    <p className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 leading-relaxed">
                       <strong>Requirements:</strong> {task.requirements}
                     </p>
 
                     <div className="pt-1 flex flex-wrap items-center gap-2.5">
                       {submitted ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                           <Lock className="w-3.5 h-3.5" />
                           <span>Submitted (repeat participation disabled)</span>
                         </span>
@@ -1096,7 +1136,7 @@ export function UserTasksView({
                             setSelectedTaskId(task.id);
                             setModalTask(task);
                           }}
-                          className="h-9 px-3.5 bg-[#071B38] hover:bg-[#0c2954] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
+                          className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5" />
                           <span>Watch Task Video ({reqSec}s)</span>
@@ -1108,10 +1148,10 @@ export function UserTasksView({
                             setSelectedTaskId(task.id);
                             submitPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                           }}
-                          className={`h-9 px-3.5 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5 ${
+                          className={`h-9 px-3.5 text-white text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer ${
                             hasVideo && taskSig
-                              ? 'bg-emerald-700 hover:bg-emerald-800'
-                              : 'bg-[#071B38] hover:bg-[#0c2954]'
+                              ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500'
+                              : 'btn-ef-primary'
                           }`}
                         >
                           {hasVideo && taskSig && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -1132,15 +1172,15 @@ export function UserTasksView({
           <div className="lg:col-span-5 space-y-6">
             <section
               ref={submitPanelRef}
-              className="bg-white border border-slate-200 rounded-xl p-6"
+              className="ef-card p-6"
             >
-              <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-slate-800">
                 Submit &amp; claim task reward
               </h2>
               {selectedTask && !hasSubmittedTask(selectedTask.id) ? (
                 <form onSubmit={handleSubmitProof} className="mt-4 space-y-4">
-                  <div className="text-xs text-slate-600">
-                    <p className="font-semibold text-slate-900">{selectedTask.title}</p>
+                  <div className="text-xs text-slate-600 dark:text-slate-300">
+                    <p className="font-semibold text-slate-900 dark:text-white">{selectedTask.title}</p>
                     <p className="mt-1">{selectedTask.requirements}</p>
                   </div>
 
@@ -1148,13 +1188,13 @@ export function UserTasksView({
                     <div
                       className={`rounded-xl p-3.5 border text-xs space-y-2 ${
                         selectedTaskVerifiedSig
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                          ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                          : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200'
                       }`}
                     >
                       {selectedTaskVerifiedSig ? (
                         <div className="flex items-center gap-2 font-semibold">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>
                             Required {selectedTask.requiredWatchSeconds ?? 15}s task video watched &amp; verified! You can now claim your reward below.
                           </span>
@@ -1162,7 +1202,7 @@ export function UserTasksView({
                       ) : (
                         <>
                           <div className="flex items-center gap-2 font-semibold">
-                            <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+                            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                             <span>
                               Step 1: Watch the required task video ({selectedTask.requiredWatchSeconds ?? 15}s) inside E-Finance to unlock Claim Reward.
                             </span>
@@ -1173,7 +1213,7 @@ export function UserTasksView({
                               setError(null);
                               setModalTask(selectedTask);
                             }}
-                            className="h-9 px-3.5 bg-[#071B38] hover:bg-[#0c2954] text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
+                            className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Play className="w-3.5 h-3.5" />
                             <span>
@@ -1186,10 +1226,7 @@ export function UserTasksView({
                   )}
 
                   <div>
-                    <label
-                      htmlFor="task-proof-text"
-                      className="block text-xs font-medium text-slate-700 mb-1"
-                    >
+                    <label htmlFor="task-proof-text" className={labelClass}>
                       Completion proof details *
                     </label>
                     <textarea
@@ -1199,14 +1236,11 @@ export function UserTasksView({
                       onChange={(e) => setProofText(e.target.value)}
                       placeholder="Explain what you completed according to the requirements..."
                       required
-                      className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full p-3 text-sm ef-input"
                     />
                   </div>
                   <div>
-                    <label
-                      htmlFor="task-proof-url"
-                      className="block text-xs font-medium text-slate-700 mb-1"
-                    >
+                    <label htmlFor="task-proof-url" className={labelClass}>
                       Proof link (Optional)
                     </label>
                     <input
@@ -1215,7 +1249,7 @@ export function UserTasksView({
                       value={proofUrl}
                       onChange={(e) => setProofUrl(e.target.value)}
                       placeholder="https://..."
-                      className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className={inputClass}
                     />
                   </div>
                   <button
@@ -1223,10 +1257,10 @@ export function UserTasksView({
                     disabled={
                       submittingProof || (selectedTaskRequiresVideo && !selectedTaskVerifiedSig)
                     }
-                    className={`w-full h-10 px-4 disabled:opacity-45 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 ${
+                    className={`w-full h-10 px-4 disabled:opacity-45 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer ${
                       selectedTaskRequiresVideo && selectedTaskVerifiedSig
-                        ? 'bg-emerald-700 hover:bg-emerald-800'
-                        : 'bg-[#071B38] hover:bg-[#0c2954]'
+                        ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500'
+                        : 'btn-ef-primary'
                     }`}
                   >
                     {submittingProof && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -1240,25 +1274,29 @@ export function UserTasksView({
                   </button>
                 </form>
               ) : (
-                <p className="mt-4 text-xs text-slate-500">
+                <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
                   Select an eligible task on the left to watch its video or submit proof for Admin review.
                 </p>
               )}
             </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-slate-200">
-                <h3 className="text-sm font-semibold text-slate-900">Your task submissions</h3>
+            <section className="ef-card overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  Your task submissions
+                </h3>
               </div>
               {mySubmissions.length === 0 ? (
-                <p className="p-5 text-xs text-slate-500">No submissions yet.</p>
+                <p className="p-5 text-xs text-slate-500 dark:text-slate-400">No submissions yet.</p>
               ) : (
-                <div className="divide-y divide-slate-200">
+                <div className="divide-y divide-slate-200 dark:divide-slate-800">
                   {mySubmissions.map((sub) => (
                     <div key={sub.id} className="p-4 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 truncate">{sub.taskTitle}</p>
-                        <p className="text-[11px] font-mono text-slate-500 tabular-nums">
+                        <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                          {sub.taskTitle}
+                        </p>
+                        <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                           {formatRwf(sub.rewardRwf)}
                         </p>
                       </div>
@@ -1287,13 +1325,13 @@ export function UserTasksView({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl p-6">
-            <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+          <section className="lg:col-span-6 ef-card p-6">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-slate-800">
               Create custom task &amp; requirements
             </h2>
             <form onSubmit={handleCreateTask} className="mt-4 space-y-4">
               <div>
-                <label htmlFor="ct-title" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="ct-title" className={labelClass}>
                   Task title *
                 </label>
                 <input
@@ -1302,11 +1340,11 @@ export function UserTasksView({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label htmlFor="ct-req" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="ct-req" className={labelClass}>
                   Task requirements (Admin checks these before approving workers) *
                 </label>
                 <textarea
@@ -1316,17 +1354,17 @@ export function UserTasksView({
                   onChange={(e) => setRequirements(e.target.value)}
                   placeholder="List exact steps and proof required from every participant..."
                   required
-                  className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="w-full p-3 text-sm ef-input"
                 />
               </div>
 
               {/* Optional Task Video Upload or URL */}
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-3">
+              <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-800">
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Optional task video (played inside E-Finance)
                   </span>
-                  <label className="cursor-pointer px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 hover:bg-slate-100">
+                  <label className="cursor-pointer px-3 py-1.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{taskVideoFile ? 'Replace Video' : 'Upload Video (max 6 MB)'}</span>
                     <input
@@ -1339,14 +1377,14 @@ export function UserTasksView({
                 </div>
 
                 {taskVideoFile && (
-                  <div className="flex items-center justify-between gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-2">
                     <span className="truncate font-medium">
                       Ready: {taskVideoFile.name} ({formatBytes(taskVideoFile.size)})
                     </span>
                     <button
                       type="button"
                       onClick={clearTaskVideoFile}
-                      className="text-slate-600 hover:text-red-700 shrink-0"
+                      className="text-slate-600 dark:text-slate-300 hover:text-red-600 shrink-0"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1359,13 +1397,13 @@ export function UserTasksView({
                     controls
                     playsInline
                     preload="metadata"
-                    className="w-full max-h-36 rounded-lg bg-black border border-slate-200"
+                    className="w-full max-h-36 rounded-xl bg-black border border-slate-200 dark:border-slate-700"
                   />
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label htmlFor="ct-vid-url" className="block text-[11px] text-slate-500 mb-1">
+                    <label htmlFor="ct-vid-url" className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                       Or paste YouTube / Vimeo / Google Drive / MP4 URL
                     </label>
                     <input
@@ -1377,11 +1415,11 @@ export function UserTasksView({
                         setTaskVideoUrl(e.target.value);
                       }}
                       placeholder="https://youtube.com/... or https://.../video.mp4"
-                      className="w-full h-9 px-3 text-xs bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full h-9 px-3 text-xs ef-input"
                     />
                   </div>
                   <div>
-                    <label htmlFor="ct-req-sec" className="block text-[11px] text-slate-500 mb-1">
+                    <label htmlFor="ct-req-sec" className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                       Required watch (sec)
                     </label>
                     <input
@@ -1391,7 +1429,7 @@ export function UserTasksView({
                       max={600}
                       value={taskRequiredWatchSec}
                       onChange={(e) => setTaskRequiredWatchSec(e.target.value)}
-                      className="w-full h-9 px-3 text-xs font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full h-9 px-3 text-xs font-mono tabular-nums ef-input"
                     />
                   </div>
                 </div>
@@ -1399,7 +1437,7 @@ export function UserTasksView({
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="ct-reward" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="ct-reward" className={labelClass}>
                     Reward per person (RWF) *
                   </label>
                   <input
@@ -1409,11 +1447,11 @@ export function UserTasksView({
                     value={reward}
                     onChange={(e) => setReward(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="ct-count" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="ct-count" className={labelClass}>
                     Number of participants *
                   </label>
                   <input
@@ -1423,25 +1461,25 @@ export function UserTasksView({
                     value={participants}
                     onChange={(e) => setParticipants(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono tabular-nums`}
                   />
                 </div>
               </div>
 
-              <div className="bg-[#071B38] text-white rounded-xl p-4 space-y-2">
+              <div className="bg-shifting-aurora text-white rounded-2xl p-4 space-y-2 shadow-md">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300">Total Task Budget</span>
-                  <span className="font-mono text-base font-semibold text-emerald-300 tabular-nums">
+                  <span className="text-indigo-200">Total Task Budget</span>
+                  <span className="font-mono text-base font-bold text-emerald-300 tabular-nums">
                     {formatRwf(totalTaskBudget)}
                   </span>
                 </div>
                 <div className="pt-2 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-300">
+                  <span className="text-[11px] text-indigo-200">
                     USSD Code: <strong className="font-mono text-white">{payCode}</strong>
                   </span>
                   <a
                     href={taskPayHref}
-                    className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-xs font-semibold inline-flex items-center gap-1"
+                    className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1"
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>Dial USSD</span>
@@ -1450,7 +1488,7 @@ export function UserTasksView({
               </div>
 
               <div>
-                <label htmlFor="ct-payref" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="ct-payref" className={labelClass}>
                   MoMo Payment Reference *
                 </label>
                 <input
@@ -1460,19 +1498,19 @@ export function UserTasksView({
                   onChange={(e) => setPaymentRef(e.target.value)}
                   placeholder="Enter MoMo Transaction ID..."
                   required
-                  className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 
               {taskUploadProgress && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-600">
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-300">
                     <span>{taskUploadProgress.stage}</span>
                     <span className="font-mono">{taskUploadProgress.percent}%</span>
                   </div>
-                  <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#071B38] transition-all duration-300"
+                      className="h-full bg-indigo-600 transition-all duration-300"
                       style={{ width: `${taskUploadProgress.percent}%` }}
                     />
                   </div>
@@ -1482,7 +1520,7 @@ export function UserTasksView({
               <button
                 type="submit"
                 disabled={creatingTask}
-                className="w-full h-10 px-4 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-60 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                className="w-full h-10 px-4 btn-ef-primary disabled:opacity-60 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 {creatingTask && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>
@@ -1494,21 +1532,25 @@ export function UserTasksView({
             </form>
           </section>
 
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-xl overflow-hidden h-fit">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Your created tasks</h2>
+          <section className="lg:col-span-6 ef-card overflow-hidden h-fit">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Your created tasks
+              </h2>
             </div>
             {myCreatedTasks.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 You have not created any custom tasks yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {myCreatedTasks.map((task) => (
                   <div key={task.id} className="p-5 flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">{task.title}</h3>
-                      <p className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {task.title}
+                      </h3>
+                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                         {task.approvedWorkerIds.length}/{task.targetCompletions} approved ·{' '}
                         {formatRwf(task.rewardPerCompletionRwf)}/person
                         {task.videoUrl ? ` · ${task.requiredWatchSeconds ?? 15}s video` : ''}

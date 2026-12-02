@@ -268,7 +268,6 @@ export function QuizBetArena({
     if (questionsAnswered >= MAX_QUESTIONS) return;
     const nextIdx = questionIdx + 1;
     if (nextIdx >= deck.length) {
-      // Reshuffle fresh deck so streaks can continue seamlessly!
       const pool =
         category === 'mixed'
           ? QUESTION_BANK
@@ -308,7 +307,7 @@ export function QuizBetArena({
   return (
     <div className="space-y-6">
       {/* Top Arena Banner */}
-      <div className="bg-shifting-aurora text-white rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-shifting-aurora text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
             <Brain className="w-4 h-4" />
@@ -317,12 +316,12 @@ export function QuizBetArena({
           <h2 className="font-display text-xl sm:text-2xl font-bold">
             Answer within 10s &amp; Grow Your Bet Multiplier
           </h2>
-          <p className="text-xs text-slate-200 max-w-2xl">
+          <p className="text-xs text-indigo-100 max-w-2xl">
             Bet any amount from your wallet. Each correct answer boosts your multiplier. Cash out anytime after Q1, or risk going further — 1 wrong answer or timeout restarts the bet!
           </p>
         </div>
         <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 shrink-0">
-          <p className="text-[11px] text-slate-200">Available Wallet</p>
+          <p className="text-[11px] text-indigo-200">Available Wallet</p>
           <p className="font-mono text-lg font-bold text-emerald-300 tabular-nums">
             {formatRwf(user.walletBalanceRwf)}
           </p>
@@ -331,18 +330,20 @@ export function QuizBetArena({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Main Arena Card */}
-        <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl p-6">
+        <section className="lg:col-span-7 ef-card p-6">
           {phase === 'setup' && (
             <form onSubmit={handleStartRound} className="space-y-5">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">Configure New Quiz Bet</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Configure New Quiz Bet
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Choose a subject and stake RWF to begin your 10-second rapid-fire round.
                 </p>
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-slate-700 mb-2">
+                <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Select Subject / Test Category
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -358,10 +359,10 @@ export function QuizBetArena({
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id)}
-                      className={`h-10 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                      className={`h-10 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                         category === cat.id
-                          ? 'bg-[#071B38] text-white border-[#071B38]'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                          ? 'btn-ef-primary border-transparent'
+                          : 'btn-ef-secondary'
                       }`}
                     >
                       {cat.label}
@@ -371,7 +372,7 @@ export function QuizBetArena({
               </div>
 
               <div>
-                <label htmlFor="quiz-stake" className="block text-xs font-medium text-slate-700 mb-1.5">
+                <label htmlFor="quiz-stake" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Bet Stake Amount (RWF) · Min 100 RWF
                 </label>
                 <input
@@ -382,7 +383,7 @@ export function QuizBetArena({
                   value={stakeInput}
                   onChange={(e) => setStakeInput(e.target.value)}
                   required
-                  className="w-full h-11 px-3 text-base font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="w-full h-11 px-3 text-base font-mono tabular-nums ef-input"
                 />
                 <div className="flex flex-wrap gap-2 mt-2">
                   {[100, 200, 500, 1000, 2000].map((amt) => (
@@ -390,7 +391,7 @@ export function QuizBetArena({
                       key={amt}
                       type="button"
                       onClick={() => setStakeInput(String(amt))}
-                      className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded text-xs font-mono font-semibold"
+                      className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-mono font-semibold cursor-pointer"
                     >
                       {formatRwf(amt)}
                     </button>
@@ -399,15 +400,20 @@ export function QuizBetArena({
               </div>
 
               {/* Multiplier Ladder Preview */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                <p className="text-xs font-semibold text-slate-800">Payout Multiplier Ladder</p>
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-2">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                  Payout Multiplier Ladder
+                </p>
                 <div className="grid grid-cols-5 gap-2 text-center text-xs font-mono">
                   {[1, 2, 3, 4, 5].map((q) => {
                     const m = getMultiplierForCorrectCount(q);
                     return (
-                      <div key={q} className="bg-white border border-slate-200 rounded-lg p-2">
-                        <span className="text-[11px] text-slate-500 block">Q{q}</span>
-                        <span className="font-bold text-emerald-700">{m}x</span>
+                      <div
+                        key={q}
+                        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2"
+                      >
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Q{q}</span>
+                        <span className="font-bold text-emerald-700 dark:text-emerald-400">{m}x</span>
                       </div>
                     );
                   })}
@@ -415,7 +421,7 @@ export function QuizBetArena({
               </div>
 
               {setupError && (
-                <p className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+                <p className="text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3.5 py-2.5">
                   {setupError}
                 </p>
               )}
@@ -423,7 +429,7 @@ export function QuizBetArena({
               <button
                 type="submit"
                 disabled={startingBet}
-                className="w-full h-11 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                className="w-full h-11 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Flame className="w-4 h-4" />
                 <span>{startingBet ? 'Starting Bet...' : 'Place Bet & Start 10s Quiz'}</span>
@@ -434,21 +440,21 @@ export function QuizBetArena({
           {phase === 'playing' && currentQuestion && (
             <div className="space-y-5">
               {/* Header + Live 10s Timer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 bg-[#071B38] text-white rounded text-xs font-semibold">
+                  <span className="px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-xs font-semibold">
                     Question {questionsAnswered + 1}
                   </span>
-                  <span className="text-xs font-semibold text-blue-800">
+                  <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-400">
                     {currentQuestion.categoryLabel}
                   </span>
                 </div>
 
                 <div
-                  className={`px-3 py-1 rounded-lg font-mono text-sm font-bold inline-flex items-center gap-1.5 tabular-nums ${
+                  className={`px-3 py-1 rounded-xl font-mono text-sm font-bold inline-flex items-center gap-1.5 tabular-nums ${
                     secondsLeft <= 3
-                      ? 'bg-red-100 text-red-700 border border-red-300 animate-pulse'
-                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                      ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-500/40 animate-pulse'
+                      : 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30'
                   }`}
                 >
                   <Clock className="w-4 h-4" />
@@ -457,7 +463,7 @@ export function QuizBetArena({
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-all duration-100 ${
                     secondsLeft <= 3 ? 'bg-red-600' : 'bg-emerald-600'
@@ -466,19 +472,19 @@ export function QuizBetArena({
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2">
+              <div className="flex items-center justify-between text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-slate-700 dark:text-slate-300">
                 <span>
-                  Stake: <strong className="font-mono">{formatRwf(activeStake)}</strong>
+                  Stake: <strong className="font-mono text-slate-900 dark:text-white">{formatRwf(activeStake)}</strong>
                 </span>
                 <span>
                   Win if correct:{' '}
-                  <strong className="font-mono text-emerald-700">
+                  <strong className="font-mono text-emerald-700 dark:text-emerald-400">
                     {formatRwf(nextPayoutRwf)} ({nextMultiplier}x)
                   </strong>
                 </span>
               </div>
 
-              <h3 className="font-display text-lg font-bold text-slate-900">
+              <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">
                 {currentQuestion.question}
               </h3>
 
@@ -488,9 +494,9 @@ export function QuizBetArena({
                     key={opt}
                     type="button"
                     onClick={() => handleChooseOption(idx)}
-                    className="min-h-[48px] px-4 py-3 text-left text-sm font-medium bg-white hover:bg-blue-50 border border-slate-300 hover:border-blue-600 rounded-xl text-slate-900 transition-colors flex items-center gap-3"
+                    className="min-h-[48px] px-4 py-3 text-left text-sm font-medium bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 border border-slate-300 dark:border-slate-700 hover:border-indigo-500 rounded-xl text-slate-900 dark:text-white transition-colors flex items-center gap-3 cursor-pointer"
                   >
-                    <span className="w-6 h-6 rounded-md bg-slate-100 text-[#071B38] font-mono text-xs font-bold inline-flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-400 font-mono text-xs font-bold inline-flex items-center justify-center shrink-0">
                       {String.fromCharCode(65 + idx)}
                     </span>
                     <span>{opt}</span>
@@ -502,15 +508,15 @@ export function QuizBetArena({
 
           {phase === 'between_questions' && (
             <div className="space-y-5 py-2">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 space-y-2">
-                <p className="text-xs font-semibold text-emerald-800 inline-flex items-center gap-1.5">
+              <div className="bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl p-5 space-y-2">
+                <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Correct Answer! Streak: {questionsAnswered}</span>
                 </p>
-                <h3 className="font-display text-2xl font-bold text-[#071B38] tabular-nums">
+                <h3 className="font-display text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                   Current Win: {formatRwf(currentPayoutRwf)} ({currentMultiplier}x)
                 </h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   Cash out now to secure {formatRwf(currentPayoutRwf)} in your wallet, or answer Question {questionsAnswered + 1} for{' '}
                   <strong>{formatRwf(nextPayoutRwf)} ({nextMultiplier}x)</strong>.
                 </p>
@@ -520,7 +526,7 @@ export function QuizBetArena({
                 <button
                   type="button"
                   onClick={handleCashOut}
-                  className="h-11 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                  className="h-11 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Award className="w-4 h-4" />
                   <span>Cash Out {formatRwf(currentPayoutRwf)}</span>
@@ -528,7 +534,7 @@ export function QuizBetArena({
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="h-11 px-4 bg-[#071B38] hover:bg-[#0c2954] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                  className="h-11 px-4 btn-ef-primary text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Next Question (10s Timer)</span>
@@ -542,15 +548,15 @@ export function QuizBetArena({
               <div
                 className={`rounded-xl p-5 border space-y-2 ${
                   phase === 'cashed_out'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-red-50 border-red-200 text-red-900'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-red-50 dark:bg-red-500/15 border-red-200 dark:border-red-500/30 text-red-900 dark:text-red-200'
                 }`}
               >
                 <p className="text-sm font-bold inline-flex items-center gap-2">
                   {phase === 'cashed_out' ? (
-                    <Award className="w-5 h-5 text-emerald-700" />
+                    <Award className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
                   ) : (
-                    <XCircle className="w-5 h-5 text-red-700" />
+                    <XCircle className="w-5 h-5 text-red-700 dark:text-red-400" />
                   )}
                   <span>
                     {phase === 'cashed_out'
@@ -570,7 +576,7 @@ export function QuizBetArena({
               <button
                 type="button"
                 onClick={handleResetToSetup}
-                className="w-full h-11 bg-[#071B38] hover:bg-[#0c2954] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+                className="w-full h-11 btn-ef-primary text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Restart &amp; Bet Again</span>
@@ -580,23 +586,25 @@ export function QuizBetArena({
         </section>
 
         {/* Recent Quiz Bet History */}
-        <section className="lg:col-span-5 bg-white/95 border border-slate-200 rounded-xl overflow-hidden h-fit">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h3 className="text-base font-semibold text-slate-900">Your Recent Quiz Bets</h3>
+        <section className="lg:col-span-5 ef-card overflow-hidden h-fit">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Your Recent Quiz Bets
+            </h3>
           </div>
           {myBets.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
+            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
               No quiz bet rounds played yet. Place a bet on the left to start!
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {myBets.slice(0, 10).map((b) => (
                 <div key={b.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 capitalize">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white capitalize">
                       {b.category} Quiz · {b.questionsAnswered} Qs ({b.multiplier}x)
                     </p>
-                    <p className="text-xs text-slate-500 truncate">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                       Stake {formatRwf(b.stakeRwf)} · {b.endedReason}
                     </p>
                     <p className="text-[11px] font-mono text-slate-400">

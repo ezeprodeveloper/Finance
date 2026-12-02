@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -10,6 +11,15 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-[#070B19] dark:text-slate-100 transition-colors duration-200;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -18,6 +28,24 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .btn-ef-primary {
+    @apply bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 hover:from-indigo-500 hover:via-violet-500 hover:to-blue-500 text-white shadow-sm shadow-indigo-500/25 transition-all duration-200;
+  }
+
+  .btn-ef-secondary {
+    @apply border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 transition-colors duration-150;
+  }
+
+  .ef-card {
+    @apply bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-[0_4px_24px_-8px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_30px_-10px_rgba(0,0,0,0.45)];
+  }
+
+  .ef-input {
+    @apply bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-colors;
   }
 }
 
@@ -49,12 +77,12 @@
     border-color: rgba(52, 211, 153, 0.45);
   }
   50% {
-    color: #fbbf24;
-    border-color: rgba(251, 191, 36, 0.45);
-  }
-  75% {
     color: #a78bfa;
     border-color: rgba(167, 139, 250, 0.45);
+  }
+  75% {
+    color: #60a5fa;
+    border-color: rgba(96, 165, 250, 0.45);
   }
   100% {
     color: #38bdf8;
@@ -65,28 +93,31 @@
 .bg-shifting-aurora {
   background: linear-gradient(
     -45deg,
-    #061630,
-    #0f3460,
-    #064e3b,
-    #1e3a8a,
-    #0d3b66,
-    #134e4a
+    #1e1b4b,
+    #312e81,
+    #1d4ed8,
+    #4338ca,
+    #0f172a,
+    #3730a3
   );
-  background-size: 400% 400%;
+  background-size: 350% 350%;
   animation: efinance-gradient-shift 18s ease infinite;
 }
 
 .bg-shifting-soft {
-  background: linear-gradient(
-    -45deg,
-    #f0f7ff,
-    #ecfdf5,
-    #eff6ff,
-    #fefce8,
-    #f0fdfa
-  );
-  background-size: 350% 350%;
-  animation: efinance-gradient-shift 22s ease infinite;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.07) 0px, transparent 48%),
+    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 55%);
+}
+
+html.dark .bg-shifting-soft {
+  background-color: #070b19;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 48%),
+    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 55%);
 }
 
 .clock-color-cycle {
@@ -119,9 +150,9 @@
   background: linear-gradient(
     90deg,
     #ffffff 0%,
-    #38bdf8 25%,
-    #34d399 50%,
-    #fbbf24 75%,
+    #a5b4fc 25%,
+    #60a5fa 50%,
+    #34d399 75%,
     #ffffff 100%
   );
   background-size: 250% 100%;
@@ -132,7 +163,7 @@
 }
 
 .splash-progress-bar {
-  background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+  background: linear-gradient(90deg, #818cf8, #3b82f6, #34d399);
   animation: efinance-progress-sweep 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
@@ -141,7 +172,6 @@
     scroll-behavior: auto;
   }
   .bg-shifting-aurora,
-  .bg-shifting-soft,
   .clock-color-cycle,
   .splash-logo-float,
   .splash-word-colors,

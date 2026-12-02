@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AdminDashboard } from './components/AdminDashboard';
+import { BrandMark } from './components/BrandMark';
 import { LandingView } from './components/LandingView';
 import { LoginModal } from './components/LoginModal';
 import { ProfileRecoveryView } from './components/ProfileRecoveryView';
@@ -8,6 +9,7 @@ import { ResetPasswordView } from './components/ResetPasswordView';
 import { SplashScreen } from './components/SplashScreen';
 import { UserDashboard } from './components/UserDashboard';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { firestoreService } from './services/firestoreService';
 import type {
   BetSession,
@@ -564,23 +566,28 @@ function AppContent() {
     if (isShowingLoadingGate) {
       return (
         <div
-          className="min-h-screen bg-shifting-aurora text-white flex items-center justify-center p-6"
+          className="min-h-screen bg-shifting-soft text-slate-900 dark:text-slate-100 flex items-center justify-center p-6"
           role="status"
           aria-live="polite"
         >
-          <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-8 py-7 max-w-sm w-full text-center space-y-3 shadow-2xl">
-            <div className="w-8 h-8 border-2 border-white/30 border-t-emerald-300 rounded-full animate-spin mx-auto" />
-            <h1 className="font-display text-lg font-bold tracking-tight">
-              {authStatus === 'initializing'
-                ? 'Restoring E-Finance Session…'
-                : 'Loading Member Workspace…'}
-            </h1>
-            <p className="text-xs text-slate-200 leading-relaxed">
-              Verifying your Firebase session and loading your Firestore account records.
-            </p>
+          <div className="ef-card px-8 py-8 max-w-sm w-full text-center space-y-4">
+            <div className="flex justify-center">
+              <BrandMark size="md" />
+            </div>
+            <div className="w-8 h-8 border-2 border-indigo-200 dark:border-slate-700 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin mx-auto" />
+            <div className="space-y-1.5">
+              <h1 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                {authStatus === 'initializing'
+                  ? 'Restoring E-Finance Session…'
+                  : 'Loading Member Workspace…'}
+              </h1>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Verifying your Firebase session and loading your Firestore account records.
+              </p>
+            </div>
             {loadingTimedOut && (
-              <div className="pt-3 border-t border-white/15 space-y-2">
-                <p className="text-[11px] text-amber-200">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <p className="text-[11px] text-amber-700 dark:text-amber-400">
                   Loading is taking longer than expected. You can retry checking your Firestore profile or sign out.
                 </p>
                 <div className="flex items-center justify-center gap-2">
@@ -588,7 +595,7 @@ function AppContent() {
                     <button
                       type="button"
                       onClick={() => void retryProfileLoad()}
-                      className="h-9 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg"
+                      className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl"
                     >
                       Retry Profile Load
                     </button>
@@ -596,7 +603,7 @@ function AppContent() {
                   <button
                     type="button"
                     onClick={() => void signOutUser()}
-                    className="h-9 px-3.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-lg"
+                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl"
                   >
                     Sign Out
                   </button>
@@ -657,18 +664,21 @@ function AppContent() {
 
     if (store.settings.maintenanceMode) {
       return (
-        <div className="min-h-screen bg-shifting-aurora text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white text-slate-900 rounded-2xl p-8 text-center space-y-4 shadow-2xl">
-            <h1 className="font-display text-2xl font-bold text-[#071B38]">
+        <div className="min-h-screen bg-shifting-soft flex items-center justify-center p-6">
+          <div className="max-w-md w-full ef-card p-8 text-center space-y-5">
+            <div className="flex justify-center">
+              <BrandMark size="md" />
+            </div>
+            <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
               Scheduled System Maintenance
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               E-Finance Rwanda is currently undergoing scheduled maintenance to improve platform services. Please check back shortly.
             </p>
             <button
               type="button"
               onClick={() => setLoginOpen(true)}
-              className="h-10 px-5 bg-[#071B38] text-white text-xs font-semibold rounded-lg"
+              className="h-10 px-6 btn-ef-primary text-xs font-semibold rounded-xl"
             >
               Sign In
             </button>
@@ -827,8 +837,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

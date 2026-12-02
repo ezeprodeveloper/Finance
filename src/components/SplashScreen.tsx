@@ -11,10 +11,10 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const holdMs = prefersReduced ? 600 : 1850;
+    const holdMs = prefersReduced ? 550 : 1550;
 
     const fadeTimer = window.setTimeout(() => setFadingOut(true), holdMs);
-    const doneTimer = window.setTimeout(() => onFinish(), holdMs + 350);
+    const doneTimer = window.setTimeout(() => onFinish(), holdMs + 320);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -24,15 +24,14 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] bg-shifting-aurora flex flex-col items-center justify-center px-6 text-white transition-opacity duration-350 ${
+      className={`fixed inset-0 z-[100] bg-shifting-aurora flex flex-col items-center justify-center px-6 text-white transition-opacity duration-300 ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       role="status"
-      aria-label="Loading E-Finance"
+      aria-label="Loading E-Finance Rwanda"
     >
       <div className="flex flex-col items-center text-center max-w-sm">
-        {/* Custom Animated Geometric Brand Emblem */}
-        <div className="relative w-24 h-24 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl mb-6 splash-logo-float">
+        <div className="relative w-24 h-24 rounded-3xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center shadow-2xl mb-6 splash-logo-float">
           <svg
             viewBox="0 0 64 64"
             className="w-14 h-14"
@@ -42,9 +41,9 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           >
             <defs>
               <linearGradient id="efBrandGrad" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#38BDF8" />
-                <stop offset="50%" stopColor="#34D399" />
-                <stop offset="100%" stopColor="#FBBF24" />
+                <stop offset="0%" stopColor="#818CF8" />
+                <stop offset="50%" stopColor="#60A5FA" />
+                <stop offset="100%" stopColor="#34D399" />
               </linearGradient>
             </defs>
             <path
@@ -64,15 +63,13 @@ export function SplashScreen({ onFinish }: SplashScreenProps) {
           </svg>
         </div>
 
-        {/* Vibrant Color-Shifting Wordmark */}
         <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight splash-word-colors">
-          E-Finance
+          E-Finance Rwanda
         </h1>
-        <p className="text-xs sm:text-sm font-medium text-slate-200 mt-2 tracking-wide">
-          Rwanda Digital Savings, Credit &amp; Community Earnings
+        <p className="text-xs sm:text-sm font-medium text-indigo-100 mt-2 tracking-wide">
+          Digital Savings, Credit &amp; Verified Earnings
         </p>
 
-        {/* Smooth Progress Indicator */}
         <div className="w-48 h-1.5 bg-white/15 rounded-full overflow-hidden mt-7">
           <div className="h-full rounded-full splash-progress-bar" />
         </div>

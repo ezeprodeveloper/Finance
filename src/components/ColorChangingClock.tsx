@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
 
 const PALETTE = [
-  { text: 'text-sky-600', bg: 'bg-sky-50', border: 'border-sky-200' },
-  { text: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200' },
-  { text: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-200' },
-  { text: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-200' },
-  { text: 'text-teal-600', bg: 'bg-teal-50', border: 'border-teal-200' },
+  { text: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50/80 dark:bg-indigo-950/50', border: 'border-indigo-200/80 dark:border-indigo-800/70' },
+  { text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50/80 dark:bg-blue-950/50', border: 'border-blue-200/80 dark:border-blue-800/70' },
+  { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50/80 dark:bg-emerald-950/50', border: 'border-emerald-200/80 dark:border-emerald-800/70' },
+  { text: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-50/80 dark:bg-violet-950/50', border: 'border-violet-200/80 dark:border-violet-800/70' },
+  { text: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50/80 dark:bg-sky-950/50', border: 'border-sky-200/80 dark:border-sky-800/70' },
 ];
 
 interface ColorChangingClockProps {
@@ -21,7 +21,6 @@ export function ColorChangingClock({ darkSurface = false }: ColorChangingClockPr
     const timer = window.setInterval(() => {
       const next = new Date();
       setNow(next);
-      // Shift color gracefully every 3 seconds
       if (next.getSeconds() % 3 === 0) {
         setColorIdx((prev) => (prev + 1) % PALETTE.length);
       }
@@ -49,13 +48,13 @@ export function ColorChangingClock({ darkSurface = false }: ColorChangingClockPr
 
   if (darkSurface) {
     return (
-      <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-white/15">
+      <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
         <Clock className="w-4 h-4 clock-color-cycle shrink-0" />
         <div className="leading-tight">
-          <span className="font-mono text-sm font-semibold tabular-nums clock-color-cycle block">
+          <span className="font-mono text-xs sm:text-sm font-semibold tabular-nums clock-color-cycle block">
             {kigaliTime} CAT
           </span>
-          <span className="text-[11px] text-slate-300 block">{kigaliDate}</span>
+          <span className="text-[10px] text-slate-300 hidden sm:block">{kigaliDate}</span>
         </div>
       </div>
     );
@@ -63,15 +62,15 @@ export function ColorChangingClock({ darkSurface = false }: ColorChangingClockPr
 
   return (
     <div
-      className={`inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg border transition-colors duration-700 ${tone.bg} ${tone.border}`}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors duration-700 ${tone.bg} ${tone.border}`}
       aria-live="off"
     >
       <Clock className={`w-4 h-4 shrink-0 transition-colors duration-700 ${tone.text}`} />
       <div className="leading-tight">
-        <span className={`font-mono text-sm font-semibold tabular-nums block transition-colors duration-700 ${tone.text}`}>
+        <span className={`font-mono text-xs sm:text-sm font-semibold tabular-nums block transition-colors duration-700 ${tone.text}`}>
           {kigaliTime} CAT
         </span>
-        <span className="text-[11px] text-slate-600 block">{kigaliDate}</span>
+        <span className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">{kigaliDate}</span>
       </div>
     </div>
   );

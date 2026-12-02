@@ -65,11 +65,14 @@ export function RwandaLocationSelector({
   const showCellInput = !umurenge ? false : cells.length === 0 || customCellMode || (Boolean(akagari) && !cells.includes(akagari));
   const showVillageInput = !akagari ? false : villages.length === 0 || customVillageMode || (Boolean(umudugudu) && !villages.includes(umudugudu));
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const controlClass = 'w-full h-10 px-3 text-sm ef-input disabled:opacity-60 disabled:bg-slate-100 dark:disabled:bg-slate-800/70';
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label htmlFor="rw-province" className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="rw-province" className={labelClass}>
             Province (Intara) {required ? '*' : '(Optional)'}
           </label>
           <select
@@ -87,7 +90,7 @@ export function RwandaLocationSelector({
                 umudugudu: '',
               });
             }}
-            className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+            className={controlClass}
           >
             <option value="">-- All 5 Provinces --</option>
             {RWANDA_PROVINCES.map((prov) => (
@@ -99,7 +102,7 @@ export function RwandaLocationSelector({
         </div>
 
         <div>
-          <label htmlFor="rw-akarere" className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="rw-akarere" className={labelClass}>
             District (Akarere) {required ? '*' : '(Optional)'}
           </label>
           <select
@@ -119,7 +122,7 @@ export function RwandaLocationSelector({
                 umudugudu: '',
               });
             }}
-            className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+            className={controlClass}
           >
             <option value="">-- Select Akarere ({availableDistricts.length}) --</option>
             {availableDistricts.map((dist) => (
@@ -131,7 +134,7 @@ export function RwandaLocationSelector({
         </div>
 
         <div>
-          <label htmlFor="rw-umurenge" className="block text-xs font-medium text-slate-700 mb-1">
+          <label htmlFor="rw-umurenge" className={labelClass}>
             Sector (Umurenge) {required ? '*' : '(Optional)'}
           </label>
           <select
@@ -150,7 +153,7 @@ export function RwandaLocationSelector({
                 umudugudu: '',
               });
             }}
-            className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 disabled:bg-slate-100"
+            className={controlClass}
           >
             <option value="">-- Select Umurenge ({sectors.length}) --</option>
             {sectors.map((sec) => (
@@ -165,7 +168,7 @@ export function RwandaLocationSelector({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label htmlFor="rw-akagari" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="rw-akagari" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Cell (Akagari) {required ? '*' : '(Optional)'}
             </label>
             {cells.length > 0 && umurenge && (
@@ -175,7 +178,7 @@ export function RwandaLocationSelector({
                   setCustomCellMode((v) => !v);
                   onChange({ province: effectiveProvince, akarere, umurenge, akagari: '', umudugudu: '' });
                 }}
-                className="text-[11px] font-semibold text-blue-800 hover:underline"
+                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 {showCellInput ? 'Choose from list' : 'Type manually'}
               </button>
@@ -198,7 +201,7 @@ export function RwandaLocationSelector({
                 })
               }
               placeholder="Enter Cell (Akagari) name"
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 disabled:bg-slate-100"
+              className={controlClass}
             />
           ) : (
             <select
@@ -216,7 +219,7 @@ export function RwandaLocationSelector({
                   umudugudu: '',
                 });
               }}
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 disabled:bg-slate-100"
+              className={controlClass}
             >
               <option value="">-- Select Akagari --</option>
               {cells.map((cell) => (
@@ -230,7 +233,7 @@ export function RwandaLocationSelector({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label htmlFor="rw-umudugudu" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="rw-umudugudu" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
               Village (Umudugudu) {required ? '*' : '(Optional)'}
             </label>
             {villages.length > 0 && akagari && (
@@ -240,7 +243,7 @@ export function RwandaLocationSelector({
                   setCustomVillageMode((v) => !v);
                   onChange({ province: effectiveProvince, akarere, umurenge, akagari, umudugudu: '' });
                 }}
-                className="text-[11px] font-semibold text-blue-800 hover:underline"
+                className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 {showVillageInput ? 'Choose from list' : 'Type manually'}
               </button>
@@ -263,7 +266,7 @@ export function RwandaLocationSelector({
                 })
               }
               placeholder="Enter Village (Umudugudu) name"
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 disabled:bg-slate-100"
+              className={controlClass}
             />
           ) : (
             <select
@@ -280,7 +283,7 @@ export function RwandaLocationSelector({
                   umudugudu: e.target.value,
                 })
               }
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 disabled:bg-slate-100"
+              className={controlClass}
             >
               <option value="">-- Select Umudugudu --</option>
               {villages.map((vil) => (

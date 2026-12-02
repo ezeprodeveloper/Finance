@@ -116,12 +116,17 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
-    <div className="bg-white/95 border border-slate-200 rounded-xl p-6 max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+    <div className="ef-card p-6 max-w-3xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Rwanda KYC Verification</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Rwanda KYC Verification
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Required before making Savings deposits or Mobile Money Withdrawals.
           </p>
         </div>
@@ -148,30 +153,32 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
       </div>
 
       {user.kycData?.reviewNote && (
-        <div className="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+        <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200">
           <strong>Review Note:</strong> {user.kycData.reviewNote}
         </div>
       )}
 
       {user.kycStatus === 'approved' ? (
-        <div className="space-y-3 text-sm text-slate-700">
-          <p className="text-emerald-800 font-medium">
+        <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+          <p className="text-emerald-700 dark:text-emerald-400 font-medium">
             Your Rwanda KYC is verified. Saving Money and Withdrawals are unlocked on your account.
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-xs">
             <div>
-              <span className="text-slate-500 block">National ID</span>
-              <span className="font-mono font-semibold text-slate-900">{user.kycData?.nationalId}</span>
+              <span className="text-slate-500 dark:text-slate-400 block">National ID</span>
+              <span className="font-mono font-semibold text-slate-900 dark:text-white">
+                {user.kycData?.nationalId}
+              </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Location</span>
-              <span className="font-semibold text-slate-900">
+              <span className="text-slate-500 dark:text-slate-400 block">Location</span>
+              <span className="font-semibold text-slate-900 dark:text-white">
                 {user.kycData?.akarere} / {user.kycData?.umurenge}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Cell / Village</span>
-              <span className="font-semibold text-slate-900">
+              <span className="text-slate-500 dark:text-slate-400 block">Cell / Village</span>
+              <span className="font-semibold text-slate-900 dark:text-white">
                 {user.kycData?.akagari} / {user.kycData?.umudugudu}
               </span>
             </div>
@@ -181,7 +188,7 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="kyc-nid" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-nid" className={labelClass}>
                 Rwanda National ID (16 digits) *
               </label>
               <input
@@ -191,11 +198,11 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
                 value={nationalId}
                 onChange={(e) => setNationalId(e.target.value.replace(/\D/g, ''))}
                 required
-                className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={`${inputClass} font-mono`}
               />
             </div>
             <div>
-              <label htmlFor="kyc-issue" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-issue" className={labelClass}>
                 Place / District of ID Issue *
               </label>
               <input
@@ -204,21 +211,21 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
                 value={idIssueDistrict}
                 onChange={(e) => setIdIssueDistrict(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="kyc-prov" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-prov" className={labelClass}>
                 Province *
               </label>
               <select
                 id="kyc-prov"
                 value={province}
                 onChange={(e) => setProvince(e.target.value)}
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               >
                 <option value="Kigali City">Kigali City</option>
                 <option value="Northern Province">Northern Province</option>
@@ -228,7 +235,7 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
               </select>
             </div>
             <div>
-              <label htmlFor="kyc-occ" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-occ" className={labelClass}>
                 Occupation / Source of Income *
               </label>
               <input
@@ -237,7 +244,7 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
                 value={occupation}
                 onChange={(e) => setOccupation(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               />
             </div>
           </div>
@@ -260,7 +267,7 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="kyc-nok-name" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-nok-name" className={labelClass}>
                 Next of Kin Full Name *
               </label>
               <input
@@ -269,11 +276,11 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
                 value={nextOfKinName}
                 onChange={(e) => setNextOfKinName(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               />
             </div>
             <div>
-              <label htmlFor="kyc-nok-phone" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="kyc-nok-phone" className={labelClass}>
                 Next of Kin Phone *
               </label>
               <input
@@ -282,20 +289,22 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
                 value={nextOfKinPhone}
                 onChange={(e) => setNextOfKinPhone(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={`${inputClass} font-mono`}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center justify-between gap-3">
+            <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900">National ID Card Photo *</p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                  National ID Card Photo *
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {docName || (docPhoto ? 'Uploaded' : 'Front/Back ID image')}
                 </p>
               </div>
-              <label className="cursor-pointer h-9 px-3 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 shrink-0">
+              <label className="cursor-pointer h-9 px-3 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload</span>
                 <input
@@ -307,14 +316,16 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
               </label>
             </div>
 
-            <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 flex items-center justify-between gap-3">
+            <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-slate-900">Selfie Verification Proof *</p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-xs font-semibold text-slate-900 dark:text-white">
+                  Selfie Verification Proof *
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                   {selfieName || (selfiePhoto ? 'Uploaded' : 'Clear selfie with ID')}
                 </p>
               </div>
-              <label className="cursor-pointer h-9 px-3 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 shrink-0">
+              <label className="cursor-pointer h-9 px-3 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
                 <Upload className="w-3.5 h-3.5" />
                 <span>Upload</span>
                 <input
@@ -328,12 +339,12 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
           </div>
 
           {error && (
-            <p className="text-xs font-medium text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            <p className="text-xs font-medium text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2">
               {error}
             </p>
           )}
           {notice && (
-            <p className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+            <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-2">
               {notice}
             </p>
           )}
@@ -341,7 +352,7 @@ export function UserKycView({ user, onSubmitKyc }: UserKycViewProps) {
           <button
             type="submit"
             disabled={submitting || user.kycStatus === 'pending'}
-            className="h-10 px-5 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
+            className="h-10 px-5 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
           >
             {submitting
               ? 'Submitting KYC...'
@@ -388,12 +399,14 @@ export function UserSavingsView({
 
   if (user.kycStatus !== 'approved') {
     return (
-      <div className="bg-white/95 border border-slate-200 rounded-xl p-6 max-w-xl space-y-4">
+      <div className="ef-card p-6 max-w-xl space-y-4">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Rwanda KYC required for Savings</h2>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Rwanda KYC required for Savings
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
               Before you can save funds in E-Finance Rwanda, you must submit your full Rwanda KYC details and receive verification approval.
             </p>
           </div>
@@ -401,7 +414,7 @@ export function UserSavingsView({
         <button
           type="button"
           onClick={onGoToKyc}
-          className="h-10 px-4 bg-[#071B38] hover:bg-[#0c2954] text-white text-xs font-semibold rounded-lg"
+          className="h-10 px-4 btn-ef-primary text-xs font-semibold rounded-xl cursor-pointer"
         >
           Complete Rwanda KYC Now
         </button>
@@ -413,39 +426,41 @@ export function UserSavingsView({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white/95 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="ef-card grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-5">
-          <p className="text-xs text-slate-500">Available Wallet Balance</p>
-          <p className="font-mono text-2xl font-semibold text-[#071B38] mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Available Wallet Balance</p>
+          <p className="font-mono text-2xl font-bold text-slate-950 dark:text-white mt-1 tabular-nums">
             {formatRwf(user.walletBalanceRwf)}
           </p>
         </div>
         <div className="p-5">
-          <p className="text-xs text-slate-500">Total Saved Balance</p>
-          <p className="font-mono text-2xl font-semibold text-emerald-700 mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Total Saved Balance</p>
+          <p className="font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
             {formatRwf(user.savingsBalanceRwf)}
           </p>
         </div>
       </div>
 
       {notice && (
-        <p className="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2.5">
+        <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-4 py-2.5">
           {notice}
         </p>
       )}
       {error && (
-        <p className="text-xs font-medium text-red-800 bg-red-50 border border-red-200 rounded-lg px-4 py-2.5">
+        <p className="text-xs font-medium text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-4 py-2.5">
           {error}
         </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl divide-y divide-slate-200">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900">Your savings plans</h2>
+        <section className="lg:col-span-7 ef-card divide-y divide-slate-200 dark:divide-slate-800 overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Your savings plans
+            </h2>
           </div>
           {goals.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
+            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Create your first savings plan to begin saving RWF anytime.
             </div>
           ) : (
@@ -455,29 +470,31 @@ export function UserSavingsView({
                 <div key={g.id} className="p-5 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">{g.title}</h3>
-                      <p className="text-xs text-slate-500">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {g.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {g.planType} · Target {formatShortDate(g.targetDate)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedGoalId(g.id)}
-                      className={`px-3 py-1 text-xs font-semibold rounded-md border ${
+                      className={`px-3 py-1 text-xs font-semibold rounded-lg border cursor-pointer ${
                         activeGoalId === g.id
-                          ? 'bg-[#071B38] text-white border-[#071B38]'
-                          : 'bg-white text-slate-700 border-slate-300'
+                          ? 'btn-ef-primary border-transparent'
+                          : 'btn-ef-secondary'
                       }`}
                     >
                       Select
                     </button>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                     <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                   <div className="flex justify-between text-xs font-mono tabular-nums">
-                    <span>{formatRwf(g.currentRwf)} saved</span>
-                    <span className="text-slate-500">
+                    <span className="text-slate-900 dark:text-white">{formatRwf(g.currentRwf)} saved</span>
+                    <span className="text-slate-500 dark:text-slate-400">
                       {pct}% of {formatRwf(g.targetRwf)}
                     </span>
                   </div>
@@ -489,10 +506,12 @@ export function UserSavingsView({
 
         <div className="lg:col-span-5 space-y-6">
           {goals.length > 0 && (
-            <section className="bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-              <h2 className="text-base font-semibold text-slate-900">Save or retrieve anytime</h2>
+            <section className="ef-card p-6 space-y-4">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Save or retrieve anytime
+              </h2>
               <div>
-                <label htmlFor="sav-move-amt" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="sav-move-amt" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Amount (RWF)
                 </label>
                 <input
@@ -501,7 +520,7 @@ export function UserSavingsView({
                   min={50}
                   value={moveAmount}
                   onChange={(e) => setMoveAmount(e.target.value)}
-                  className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="w-full h-10 px-3 text-sm font-mono tabular-nums ef-input"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -536,7 +555,7 @@ export function UserSavingsView({
                       setSubmitting(false);
                     }
                   }}
-                  className="h-10 px-3 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                  className="h-10 px-3 btn-ef-primary disabled:opacity-50 text-xs font-semibold rounded-xl cursor-pointer"
                 >
                   {submitting ? 'Processing...' : 'Save to Plan'}
                 </button>
@@ -572,7 +591,7 @@ export function UserSavingsView({
                       setSubmitting(false);
                     }
                   }}
-                  className="h-10 px-3 border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-800 text-xs font-semibold rounded-lg"
+                  className="h-10 px-3 btn-ef-secondary disabled:opacity-50 text-xs font-semibold rounded-xl cursor-pointer"
                 >
                   Move to Wallet
                 </button>
@@ -580,8 +599,10 @@ export function UserSavingsView({
             </section>
           )}
 
-          <section className="bg-white/95 border border-slate-200 rounded-xl p-6 space-y-3.5">
-            <h2 className="text-base font-semibold text-slate-900">Create savings plan</h2>
+          <section className="ef-card p-6 space-y-3.5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Create savings plan
+            </h2>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -617,13 +638,13 @@ export function UserSavingsView({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Savings plan name"
                 required
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className="w-full h-10 px-3 text-sm ef-input"
               />
               <div className="grid grid-cols-2 gap-3">
                 <select
                   value={planType}
                   onChange={(e) => setPlanType(e.target.value as SavingsGoal['planType'])}
-                  className="h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="h-10 px-3 text-sm ef-input"
                 >
                   <option value="Flexible">Flexible</option>
                   <option value="Goal-Based">Goal-Based</option>
@@ -634,19 +655,19 @@ export function UserSavingsView({
                   min={1000}
                   value={target}
                   onChange={(e) => setTarget(e.target.value)}
-                  className="h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="h-10 px-3 text-sm font-mono ef-input"
                 />
               </div>
               <input
                 type="date"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                className="w-full h-10 px-3 text-sm font-mono ef-input"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-10 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                className="w-full h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl cursor-pointer"
               >
                 {submitting ? 'Creating...' : 'Create Plan'}
               </button>
@@ -742,17 +763,20 @@ export function UserLoansView({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <section className="lg:col-span-5 bg-white/95 border border-slate-200 rounded-xl p-6">
-        <h2 className="text-base font-semibold text-slate-900 pb-3 border-b border-slate-200">
+      <section className="lg:col-span-5 ef-card p-6">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-slate-800">
           Request / Borrow money from E-Finance
         </h2>
         <div
-          className={`mt-4 px-3.5 py-2.5 rounded-lg border text-xs flex flex-wrap items-center justify-between gap-2 ${
+          className={`mt-4 px-3.5 py-2.5 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
             meetsSavingsRequirement
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-amber-50 border-amber-200 text-amber-900'
+              ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+              : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200'
           }`}
         >
           <div>
@@ -763,7 +787,7 @@ export function UserLoansView({
             <button
               type="button"
               onClick={onGoToSavings}
-              className="font-semibold text-blue-800 hover:underline shrink-0"
+              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 cursor-pointer"
             >
               Go to Save Money →
             </button>
@@ -771,14 +795,14 @@ export function UserLoansView({
         </div>
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label htmlFor="ln-prod" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="ln-prod" className={labelClass}>
               Loan category
             </label>
             <select
               id="ln-prod"
               value={product}
               onChange={(e) => setProduct(e.target.value)}
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={inputClass}
             >
               <option value="Personal Emergency Credit">Personal Emergency Credit (12% APR)</option>
               <option value="Student Support Credit">Student Support Credit (12% APR)</option>
@@ -787,7 +811,7 @@ export function UserLoansView({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="ln-amt" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="ln-amt" className={labelClass}>
                 Amount needed (RWF)
               </label>
               <input
@@ -798,18 +822,18 @@ export function UserLoansView({
                 value={principal}
                 onChange={(e) => setPrincipal(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={`${inputClass} font-mono`}
               />
             </div>
             <div>
-              <label htmlFor="ln-term" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="ln-term" className={labelClass}>
                 Term (Months)
               </label>
               <select
                 id="ln-term"
                 value={termMonths}
                 onChange={(e) => setTermMonths(Number(e.target.value))}
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               >
                 {[1, 2, 3, 6, 12].map((m) => (
                   <option key={m} value={m}>
@@ -820,7 +844,7 @@ export function UserLoansView({
             </div>
           </div>
           <div>
-            <label htmlFor="ln-reason" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="ln-reason" className={labelClass}>
               Purpose / Reason *
             </label>
             <textarea
@@ -829,32 +853,32 @@ export function UserLoansView({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               required
-              className="w-full p-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+              className="w-full p-3 text-sm ef-input"
             />
           </div>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 grid grid-cols-2 gap-3 text-xs">
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 grid grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-slate-500 block">Est. Monthly</span>
-              <span className="font-mono font-semibold text-slate-900 tabular-nums">
+              <span className="text-slate-500 dark:text-slate-400 block">Est. Monthly</span>
+              <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
                 {formatRwf(calc.monthly)}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 block">Total Repayable</span>
-              <span className="font-mono font-semibold text-[#071B38] tabular-nums">
+              <span className="text-slate-500 dark:text-slate-400 block">Total Repayable</span>
+              <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-400 tabular-nums">
                 {formatRwf(calc.totalRepayable)}
               </span>
             </div>
           </div>
 
-          {error && <p className="text-xs text-red-700 font-medium">{error}</p>}
-          {notice && <p className="text-xs text-emerald-700 font-medium">{notice}</p>}
+          {error && <p className="text-xs text-red-700 dark:text-red-400 font-medium">{error}</p>}
+          {notice && <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{notice}</p>}
 
           <button
             type="submit"
             disabled={!meetsSavingsRequirement || submitting}
-            className="w-full h-10 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-45 text-white text-sm font-semibold rounded-lg"
+            className="w-full h-10 btn-ef-primary disabled:opacity-45 text-sm font-semibold rounded-xl cursor-pointer"
           >
             {submitting
               ? 'Submitting Loan...'
@@ -865,22 +889,28 @@ export function UserLoansView({
         </form>
       </section>
 
-      <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl overflow-hidden h-fit">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">Your loan requests &amp; repayments</h2>
+      <section className="lg:col-span-7 ef-card overflow-hidden h-fit">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Your loan requests &amp; repayments
+          </h2>
         </div>
         {loans.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">No loan requests submitted yet.</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No loan requests submitted yet.
+          </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {loans.map((ln) => {
               const remaining = Math.max(0, ln.totalRepayableRwf - ln.repaidRwf);
               return (
                 <div key={ln.id} className="p-5 space-y-2.5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900">{ln.product}</h3>
-                      <p className="text-xs text-slate-500">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {ln.product}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {ln.termMonths} mo · Requested {formatShortDate(ln.createdAt)}
                       </p>
                     </div>
@@ -905,16 +935,18 @@ export function UserLoansView({
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
                     <div>
-                      <span className="text-slate-500 block font-sans">Principal</span>
-                      <span>{formatRwf(ln.principalRwf)}</span>
+                      <span className="text-slate-500 dark:text-slate-400 block font-sans">Principal</span>
+                      <span className="text-slate-900 dark:text-slate-100">{formatRwf(ln.principalRwf)}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block font-sans">Repaid</span>
-                      <span>{formatRwf(ln.repaidRwf)}</span>
+                      <span className="text-slate-500 dark:text-slate-400 block font-sans">Repaid</span>
+                      <span className="text-slate-900 dark:text-slate-100">{formatRwf(ln.repaidRwf)}</span>
                     </div>
                     <div>
-                      <span className="text-slate-500 block font-sans">Remaining</span>
-                      <span className="font-semibold text-[#071B38]">{formatRwf(remaining)}</span>
+                      <span className="text-slate-500 dark:text-slate-400 block font-sans">Remaining</span>
+                      <span className="font-semibold text-indigo-700 dark:text-indigo-400">
+                        {formatRwf(remaining)}
+                      </span>
                     </div>
                   </div>
                   {ln.status === 'approved' && remaining > 0 && (
@@ -939,7 +971,7 @@ export function UserLoansView({
                           }
                         }
                       }}
-                      className="h-8 px-3 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white text-xs font-semibold rounded-md"
+                      className="h-8 px-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-40 text-white text-xs font-semibold rounded-lg cursor-pointer"
                     >
                       {repayingId === ln.id
                         ? 'Processing Repayment...'
@@ -1000,12 +1032,14 @@ export function UserWithdrawalsView({
 
   if (user.kycStatus !== 'approved') {
     return (
-      <div className="bg-white/95 border border-slate-200 rounded-xl p-6 max-w-xl space-y-4">
+      <div className="ef-card p-6 max-w-xl space-y-4">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Rwanda KYC required before withdrawing</h2>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Rwanda KYC required before withdrawing
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
               Submit your Rwanda KYC details and receive verification approval before requesting a Mobile Money withdrawal.
             </p>
           </div>
@@ -1013,7 +1047,7 @@ export function UserWithdrawalsView({
         <button
           type="button"
           onClick={onGoToKyc}
-          className="h-10 px-4 bg-[#071B38] hover:bg-[#0c2954] text-white text-xs font-semibold rounded-lg"
+          className="h-10 px-4 btn-ef-primary text-xs font-semibold rounded-xl cursor-pointer"
         >
           Complete Rwanda KYC Now
         </button>
@@ -1096,18 +1130,25 @@ export function UserWithdrawalsView({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <section className="lg:col-span-5 bg-white/95 border border-slate-200 rounded-xl p-6">
-        <div className="pb-3 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">Withdraw to Mobile Money</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+      <section className="lg:col-span-5 ef-card p-6">
+        <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Withdraw to Mobile Money
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Available balance:{' '}
-            <strong className="font-mono text-slate-900 tabular-nums">{formatRwf(user.walletBalanceRwf)}</strong>
+            <strong className="font-mono text-slate-950 dark:text-white tabular-nums">
+              {formatRwf(user.walletBalanceRwf)}
+            </strong>
           </p>
         </div>
 
-        <div className="mt-4 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
+        <div className="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
           {isFirstBonusWithdrawal ? (
             <span>
               <strong>First Withdrawal (Welcome Bonus):</strong> A {settings.withdrawalFeePercent}% fee applies automatically. Subsequent withdrawals allow{' '}
@@ -1123,7 +1164,9 @@ export function UserWithdrawalsView({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-1.5">Rwanda Network *</span>
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Rwanda Network *
+            </span>
             <div className="grid grid-cols-2 gap-2">
               {(['MTN Rwanda', 'Airtel / Tigo Rwanda'] as const).map((net) => (
                 <button
@@ -1133,10 +1176,8 @@ export function UserWithdrawalsView({
                     setNetwork(net);
                     if (net === 'Airtel / Tigo Rwanda') setDestinationType('Phone Number');
                   }}
-                  className={`h-10 px-3 text-xs font-semibold rounded-lg border ${
-                    network === net
-                      ? 'bg-[#071B38] text-white border-[#071B38]'
-                      : 'bg-white text-slate-700 border-slate-300'
+                  className={`h-10 px-3 text-xs font-semibold rounded-xl border cursor-pointer ${
+                    network === net ? 'btn-ef-primary border-transparent' : 'btn-ef-secondary'
                   }`}
                 >
                   {net}
@@ -1147,7 +1188,9 @@ export function UserWithdrawalsView({
 
           {network === 'MTN Rwanda' && (
             <div>
-              <span className="block text-xs font-medium text-slate-700 mb-1.5">MTN Payout Destination *</span>
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                MTN Payout Destination *
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 {(['Phone Number', 'MoMo Pay Code'] as const).map((dtype) => (
                   <button
@@ -1157,10 +1200,10 @@ export function UserWithdrawalsView({
                       setDestinationType(dtype);
                       setDestinationValue(dtype === 'Phone Number' ? user.phone : '');
                     }}
-                    className={`h-9 px-3 text-xs font-semibold rounded-lg border ${
+                    className={`h-9 px-3 text-xs font-semibold rounded-xl border cursor-pointer ${
                       destinationType === dtype
-                        ? 'bg-blue-800 text-white border-blue-800'
-                        : 'bg-white text-slate-700 border-slate-300'
+                        ? 'btn-ef-primary border-transparent'
+                        : 'btn-ef-secondary'
                     }`}
                   >
                     {dtype}
@@ -1171,7 +1214,7 @@ export function UserWithdrawalsView({
           )}
 
           <div>
-            <label htmlFor="wd-dest" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="wd-dest" className={labelClass}>
               {network === 'MTN Rwanda' && destinationType === 'MoMo Pay Code'
                 ? 'MTN MoMo Pay Code *'
                 : `${network} Phone Number *`}
@@ -1187,12 +1230,12 @@ export function UserWithdrawalsView({
                   : '+250 788 000 000'
               }
               required
-              className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={`${inputClass} font-mono`}
             />
           </div>
 
           <div>
-            <label htmlFor="wd-names" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="wd-names" className={labelClass}>
               Registered Account Names *
             </label>
             <input
@@ -1202,12 +1245,12 @@ export function UserWithdrawalsView({
               onChange={(e) => setRegisteredNames(e.target.value)}
               placeholder="Exact names registered on Mobile Money"
               required
-              className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={inputClass}
             />
           </div>
 
           <div>
-            <label htmlFor="wd-amt" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="wd-amt" className={labelClass}>
               Withdrawal amount (RWF) *
             </label>
             <input
@@ -1218,16 +1261,16 @@ export function UserWithdrawalsView({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
-              className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5 text-xs">
-            <div className="flex justify-between text-slate-600">
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-1.5 text-xs">
+            <div className="flex justify-between text-slate-600 dark:text-slate-300">
               <span>Deducted from wallet</span>
               <span className="font-mono tabular-nums">{formatRwf(gross)}</span>
             </div>
-            <div className="flex justify-between text-amber-800">
+            <div className="flex justify-between text-amber-700 dark:text-amber-400">
               <span>
                 {isFirstBonusWithdrawal
                   ? `First Bonus Withdrawal Fee (${settings.withdrawalFeePercent}%)`
@@ -1235,41 +1278,47 @@ export function UserWithdrawalsView({
               </span>
               <span className="font-mono tabular-nums">-{formatRwf(feeRwf)}</span>
             </div>
-            <div className="flex justify-between font-semibold text-emerald-800 pt-1.5 border-t border-slate-200">
+            <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400 pt-1.5 border-t border-slate-200 dark:border-slate-700">
               <span>Net Mobile Money Payout</span>
               <span className="font-mono tabular-nums">{formatRwf(netRwf)}</span>
             </div>
           </div>
 
-          {error && <p className="text-xs font-medium text-red-700">{error}</p>}
-          {notice && <p className="text-xs font-medium text-emerald-700">{notice}</p>}
+          {error && <p className="text-xs font-medium text-red-700 dark:text-red-400">{error}</p>}
+          {notice && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{notice}</p>}
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-10 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
+            className="w-full h-10 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
           >
             {submitting ? 'Submitting Withdrawal...' : 'Request Withdrawal'}
           </button>
         </form>
       </section>
 
-      <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl overflow-hidden h-fit">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">Your withdrawal requests</h2>
+      <section className="lg:col-span-7 ef-card overflow-hidden h-fit">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Your withdrawal requests
+          </h2>
         </div>
         {withdrawals.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">No withdrawal requests yet.</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No withdrawal requests yet.
+          </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {withdrawals.map((wd) => (
               <div key={wd.id} className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {wd.network} · {wd.destinationType}: {wd.destinationValue}
                   </p>
-                  <p className="text-xs text-slate-600">Names: {wd.accountRegisteredNames}</p>
-                  <p className="text-xs font-mono text-slate-500 mt-0.5 tabular-nums">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Names: {wd.accountRegisteredNames}
+                  </p>
+                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                     Gross {formatRwf(wd.grossAmountRwf)} · Fee ({wd.feePercent}%) {formatRwf(wd.feeRwf)} · Net{' '}
                     {formatRwf(wd.netAmountRwf)}
                   </p>

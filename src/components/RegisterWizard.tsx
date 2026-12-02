@@ -12,6 +12,7 @@ import {
   isValidRwandaPhone,
   readFileAsDataUrl,
 } from '../utils/formatters';
+import { BrandMark } from './BrandMark';
 import { RwandaLocationSelector } from './RwandaLocationSelector';
 
 interface RegisterWizardProps {
@@ -247,14 +248,17 @@ export function RegisterWizard({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="reg-title"
     >
-      <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-2xl my-8">
+      <div className="relative w-full max-w-2xl ef-card p-6 sm:p-8 shadow-2xl my-8">
         <button
           type="button"
           disabled={submitting}
@@ -262,38 +266,45 @@ export function RegisterWizard({
             if (!submitting) onClose();
           }}
           aria-label="Close registration"
-          className="absolute right-4 top-4 w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-40"
+          className="absolute right-4 top-4 w-10 h-10 flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="mb-6">
-          <p className="text-xs font-semibold text-blue-800">E-Finance Rwanda Registration · Step {step} of 3</p>
-          <h2 id="reg-title" className="font-display text-2xl font-bold text-[#071B38] mt-1">
-            {step === 1 && 'Step 1: Personal Identification'}
-            {step === 2 && 'Step 2: Education Background'}
-            {step === 3 && 'Step 3: Place of Birth, Residence & Password'}
-          </h2>
-          <p className="text-xs text-slate-600 mt-1">
-            After submitting, E-Finance reviews your registration before you activate your account.
-          </p>
+        <div className="mb-6 space-y-3">
+          <div className="flex items-center justify-between pr-10">
+            <BrandMark size="sm" />
+            <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+              Step {step} of 3
+            </span>
+          </div>
+          <div>
+            <h2 id="reg-title" className="font-display text-2xl font-bold text-slate-950 dark:text-white">
+              {step === 1 && 'Personal Identification'}
+              {step === 2 && 'Education Background'}
+              {step === 3 && 'Residence, Referral & Password'}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              After submitting, E-Finance reviews your registration before you activate your account.
+            </p>
+          </div>
         </div>
 
-        {/* Step Progress Bar */}
+        {/* Modern Step Progress Bar */}
         <div className="grid grid-cols-3 gap-2 mb-6">
           {[
             { num: 1, label: '01. Personal ID' },
             { num: 2, label: '02. Education' },
-            { num: 3, label: '03. Residence & Password' },
+            { num: 3, label: '03. Residence & Security' },
           ].map((item) => (
             <div
               key={item.num}
-              className={`px-3 py-2 rounded-lg border text-xs font-semibold ${
+              className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                 step === item.num
-                  ? 'bg-[#071B38] text-white border-[#071B38]'
+                  ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-transparent shadow-sm'
                   : step > item.num
-                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                    : 'bg-slate-50 text-slate-500 border-slate-200'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+                    : 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
               }`}
             >
               {item.label}
@@ -306,7 +317,7 @@ export function RegisterWizard({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="reg-fname" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-fname" className={labelClass}>
                     First Name (F-Name) *
                   </label>
                   <input
@@ -315,11 +326,11 @@ export function RegisterWizard({
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="reg-sname" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-sname" className={labelClass}>
                     Second Name (S-Name) *
                   </label>
                   <input
@@ -328,14 +339,14 @@ export function RegisterWizard({
                     value={secondName}
                     onChange={(e) => setSecondName(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="reg-email" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-email" className={labelClass}>
                     Email Address *
                   </label>
                   <input
@@ -344,11 +355,11 @@ export function RegisterWizard({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="reg-phone" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-phone" className={labelClass}>
                     Phone Number (Rwanda) *
                   </label>
                   <input
@@ -358,21 +369,21 @@ export function RegisterWizard({
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+250 788 000 000"
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="reg-gender" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-gender" className={labelClass}>
                     Gender *
                   </label>
                   <select
                     id="reg-gender"
                     value={gender}
                     onChange={(e) => setGender(e.target.value as Gender)}
-                    className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={inputClass}
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -380,7 +391,7 @@ export function RegisterWizard({
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="reg-dob" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-dob" className={labelClass}>
                     Date of Birth *
                   </label>
                   <input
@@ -389,11 +400,11 @@ export function RegisterWizard({
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
                 <div>
-                  <label htmlFor="reg-nid" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-nid" className={labelClass}>
                     National ID Number (16 digits) *
                   </label>
                   <input
@@ -404,24 +415,24 @@ export function RegisterWizard({
                     onChange={(e) => setIdNumber(e.target.value.replace(/\D/g, ''))}
                     placeholder="1199XXXXXXXXXXXX"
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
               </div>
 
               {/* Photo upload - locked after registration */}
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50">
+              <div className="border border-slate-200 dark:border-slate-700/80 rounded-xl p-4 bg-slate-50/80 dark:bg-slate-800/50">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold text-slate-900 flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-amber-700" />
+                    <p className="text-xs font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <Lock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       <span>Identification Photo Upload *</span>
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
                       Once uploaded, this photo is locked on your account and can only be modified by E-Finance Admin.
                     </p>
                   </div>
-                  <label className="cursor-pointer h-10 px-4 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-800 inline-flex items-center gap-2 shrink-0">
+                  <label className="cursor-pointer min-h-11 px-4 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{photoFileName ? 'Replace before submit' : 'Upload Photo'}</span>
                     <input
@@ -434,18 +445,18 @@ export function RegisterWizard({
                 </div>
 
                 {photoDataUrl && (
-                  <div className="mt-3 pt-3 border-t border-slate-200 flex items-center gap-3">
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-center gap-3">
                     <img
                       src={photoDataUrl}
                       alt="Uploaded member identification preview"
-                      className="w-14 h-14 rounded-lg object-cover border border-slate-300"
+                      className="w-14 h-14 rounded-xl object-cover border border-slate-300 dark:border-slate-600"
                     />
                     <div className="text-xs">
-                      <p className="font-medium text-emerald-800 inline-flex items-center gap-1">
+                      <p className="font-medium text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Photo ready: {photoFileName}</span>
                       </p>
-                      <p className="text-slate-500">Locked to profile after submission.</p>
+                      <p className="text-slate-500 dark:text-slate-400">Locked to profile after submission.</p>
                     </div>
                   </div>
                 )}
@@ -456,7 +467,7 @@ export function RegisterWizard({
           {step === 2 && (
             <div className="space-y-4">
               <div>
-                <span className="block text-xs font-medium text-slate-700 mb-2">
+                <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
                   Select your current education track *
                 </span>
                 <div className="grid grid-cols-2 gap-3">
@@ -468,10 +479,10 @@ export function RegisterWizard({
                         setEduType(track);
                         setError(null);
                       }}
-                      className={`h-11 px-4 rounded-lg border text-sm font-semibold transition-colors ${
+                      className={`h-11 px-4 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${
                         eduType === track
-                          ? 'bg-[#071B38] text-white border-[#071B38]'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                          ? 'btn-ef-primary border-transparent'
+                          : 'btn-ef-secondary'
                       }`}
                     >
                       {track}
@@ -483,7 +494,7 @@ export function RegisterWizard({
               {eduType === 'University' ? (
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="edu-uni" className="block text-xs font-medium text-slate-700 mb-1">
+                    <label htmlFor="edu-uni" className={labelClass}>
                       University Name *
                     </label>
                     <input
@@ -493,12 +504,12 @@ export function RegisterWizard({
                       onChange={(e) => setInstitutionName(e.target.value)}
                       placeholder="e.g. University of Rwanda, AUCA, ULK, INES..."
                       required
-                      className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className={inputClass}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="edu-level" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label htmlFor="edu-level" className={labelClass}>
                         Level *
                       </label>
                       <input
@@ -508,11 +519,11 @@ export function RegisterWizard({
                         onChange={(e) => setLevelOrClass(e.target.value)}
                         placeholder="e.g. Year 1, Year 2, Year 3, Year 4, Masters"
                         required
-                        className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label htmlFor="edu-faculty" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label htmlFor="edu-faculty" className={labelClass}>
                         Faculty to Study *
                       </label>
                       <input
@@ -522,7 +533,7 @@ export function RegisterWizard({
                         onChange={(e) => setFacultyOrCombination(e.target.value)}
                         placeholder="e.g. Computer Science, Finance, Economics"
                         required
-                        className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                        className={inputClass}
                       />
                     </div>
                   </div>
@@ -530,7 +541,7 @@ export function RegisterWizard({
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="edu-school" className="block text-xs font-medium text-slate-700 mb-1">
+                    <label htmlFor="edu-school" className={labelClass}>
                       School&apos;s Name *
                     </label>
                     <input
@@ -540,12 +551,12 @@ export function RegisterWizard({
                       onChange={(e) => setInstitutionName(e.target.value)}
                       placeholder="Enter your secondary school name"
                       required
-                      className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className={inputClass}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="edu-class" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label htmlFor="edu-class" className={labelClass}>
                         Class *
                       </label>
                       <input
@@ -555,11 +566,11 @@ export function RegisterWizard({
                         onChange={(e) => setLevelOrClass(e.target.value)}
                         placeholder="e.g. S4, S5, S6"
                         required
-                        className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                        className={inputClass}
                       />
                     </div>
                     <div>
-                      <label htmlFor="edu-comb" className="block text-xs font-medium text-slate-700 mb-1">
+                      <label htmlFor="edu-comb" className={labelClass}>
                         Combination to Study *
                       </label>
                       <input
@@ -569,7 +580,7 @@ export function RegisterWizard({
                         onChange={(e) => setFacultyOrCombination(e.target.value)}
                         placeholder="e.g. PCM, MCB, MEG, MPC, HEG"
                         required
-                        className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                        className={inputClass}
                       />
                     </div>
                   </div>
@@ -581,7 +592,7 @@ export function RegisterWizard({
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="reg-pob" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="reg-pob" className={labelClass}>
                   Place of Birth *
                 </label>
                 <input
@@ -591,12 +602,12 @@ export function RegisterWizard({
                   onChange={(e) => setPlaceOfBirth(e.target.value)}
                   placeholder="e.g. Kigali, Huye, Musanze, Rubavu..."
                   required
-                  className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="border-t border-slate-200 pt-4 space-y-3">
-                <p className="text-xs font-semibold text-slate-800">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                   Current Residence (All 5 Provinces, 30 Districts &amp; 416 Sectors — Optional)
                 </p>
                 <RwandaLocationSelector
@@ -616,7 +627,7 @@ export function RegisterWizard({
               </div>
 
               <div>
-                <label htmlFor="reg-referral" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="reg-referral" className={labelClass}>
                   Referral Code (Optional)
                 </label>
                 <input
@@ -625,13 +636,13 @@ export function RegisterWizard({
                   value={referralCodeInput}
                   onChange={(e) => setReferralCodeInput(e.target.value.toUpperCase())}
                   placeholder="e.g. EF-RW102"
-                  className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 
-              <div className="border-t border-slate-200 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="border-t border-slate-200 dark:border-slate-800 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="reg-password" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-password" className={labelClass}>
                     Create Login Password *
                   </label>
                   <div className="relative">
@@ -643,20 +654,20 @@ export function RegisterWizard({
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="At least 8 characters"
                       required
-                      className="w-full h-10 pl-3 pr-10 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full h-10 pl-3 pr-10 text-sm ef-input"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="reg-confirm-password" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="reg-confirm-password" className={labelClass}>
                     Confirm Password *
                   </label>
                   <div className="relative">
@@ -668,13 +679,13 @@ export function RegisterWizard({
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repeat password"
                       required
-                      className="w-full h-10 pl-3 pr-10 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                      className="w-full h-10 pl-3 pr-10 text-sm ef-input"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
                       aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -689,12 +700,12 @@ export function RegisterWizard({
           )}
 
           {error && (
-            <p className="text-xs font-medium text-red-800 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2.5">
+            <p className="text-xs font-medium text-red-800 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3.5 py-2.5">
               {error}
             </p>
           )}
 
-          <div className="pt-3 flex items-center justify-between gap-4 border-t border-slate-200">
+          <div className="pt-3 flex items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800">
             {step > 1 ? (
               <button
                 type="button"
@@ -702,7 +713,7 @@ export function RegisterWizard({
                   setError(null);
                   setStep((prev) => (prev === 3 ? 2 : 1));
                 }}
-                className="h-10 px-4 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
+                className="h-10 px-4 btn-ef-secondary text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Previous</span>
@@ -711,7 +722,7 @@ export function RegisterWizard({
               <button
                 type="button"
                 onClick={onSwitchToLogin}
-                className="text-xs font-semibold text-blue-800 hover:underline"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 Already registered? Log in
               </button>
@@ -721,7 +732,7 @@ export function RegisterWizard({
               <button
                 type="button"
                 onClick={handleNext}
-                className="h-10 px-5 bg-[#071B38] hover:bg-[#0c2954] text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
+                className="h-10 px-5 btn-ef-primary text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Continue to Step {step + 1}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -730,7 +741,7 @@ export function RegisterWizard({
               <button
                 type="submit"
                 disabled={submitting}
-                className="h-10 px-5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
+                className="h-10 px-5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 text-white text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
                 <span>{submitting ? 'Creating Account...' : 'Submit Registration'}</span>
                 <CheckCircle2 className="w-4 h-4" />

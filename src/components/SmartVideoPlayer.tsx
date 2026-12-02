@@ -203,10 +203,10 @@ export function SmartVideoPlayer({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-slate-400">
           {trackWatchCompletion && !onPlayingStateChange ? (
             <div className="flex items-center gap-2 flex-1 min-w-[200px]">
-              <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-emerald-600 transition-all duration-300"
                   style={{ width: `${completedRef.current ? 100 : pct}%` }}
@@ -221,7 +221,7 @@ export function SmartVideoPlayer({
               </span>
             </div>
           ) : (
-            <span className="font-mono text-slate-500">
+            <span className="font-mono text-slate-500 dark:text-slate-400">
               {parsed.kind === 'youtube'
                 ? 'In-App YouTube Player'
                 : parsed.kind === 'vimeo'
@@ -234,7 +234,7 @@ export function SmartVideoPlayer({
               href={parsed.watchUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-blue-800 hover:underline font-medium shrink-0"
+              className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline font-medium shrink-0"
             >
               <span>Source Link</span>
               <ExternalLink className="w-3 h-3" />
@@ -256,7 +256,7 @@ export function SmartVideoPlayer({
         )}
 
         {!loading && buffering && !errorMsg && (
-          <div className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/85 text-white text-[11px]">
+          <div className="pointer-events-none absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-[11px]">
             <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
             <span>Buffering…</span>
           </div>
@@ -270,7 +270,7 @@ export function SmartVideoPlayer({
               <button
                 type="button"
                 onClick={() => setRetryTick((t) => t + 1)}
-                className="h-8 px-3 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5"
+                className="h-8 px-3 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry Video</span>
@@ -280,7 +280,7 @@ export function SmartVideoPlayer({
                   href={parsed.src}
                   target="_blank"
                   rel="noreferrer"
-                  className="h-8 px-3 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold rounded-md inline-flex items-center gap-1.5"
+                  className="h-8 px-3 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open Link</span>
@@ -372,8 +372,8 @@ export function SmartVideoPlayer({
       </div>
 
       {trackWatchCompletion && !onPlayingStateChange && !errorMsg && (
-        <div className="flex items-center gap-2 text-[11px] text-slate-600">
-          <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+        <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+          <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-emerald-600 transition-all duration-200"
               style={{ width: `${completedRef.current ? 100 : watchPercent}%` }}
@@ -387,4 +387,3 @@ export function SmartVideoPlayer({
     </div>
   );
 }
-

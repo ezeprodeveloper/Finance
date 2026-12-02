@@ -26,8 +26,10 @@ import {
   TrendingUp,
   User as UserIcon,
   Video,
+  Wallet,
   X,
 } from 'lucide-react';
+import { ThemeToggle } from '../contexts/ThemeContext';
 import {
   AirtimeRequest,
   BetSession,
@@ -60,6 +62,7 @@ import {
   formatUsd,
   formatUsdt,
 } from '../utils/formatters';
+import { BrandMark } from './BrandMark';
 import { ColorChangingClock } from './ColorChangingClock';
 import { NotificationsBell } from './NotificationsBell';
 import { StatusLabel } from './StatusLabel';
@@ -216,6 +219,18 @@ const NAV_ITEMS: Array<{
   { id: 'profile', label: 'My Profile', icon: UserIcon },
 ];
 
+const MOBILE_DOCK_ITEMS: Array<{
+  id: UserPortalSection;
+  shortLabel: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'overview', shortLabel: 'Home', icon: LayoutDashboard },
+  { id: 'videos', shortLabel: 'Videos', icon: Video },
+  { id: 'tasks', shortLabel: 'Tasks', icon: ClipboardCheck },
+  { id: 'quiz_bet', shortLabel: 'Quiz', icon: Brain },
+  { id: 'send_money', shortLabel: 'Send', icon: Send },
+];
+
 export function UserDashboard(props: UserDashboardProps) {
   const { user, settings } = props;
   const [section, setSection] = useState<UserPortalSection>('overview');
@@ -315,15 +330,18 @@ export function UserDashboard(props: UserDashboardProps) {
   /* ------------------------------------------------------------------------ */
   if (user.accountStatus === 'pending_approval') {
     return (
-      <div className="min-h-screen bg-shifting-aurora text-white flex flex-col">
-        <header className="px-4 sm:px-8 h-16 border-b border-white/15 flex items-center justify-between gap-4">
-          <span className="font-display text-lg font-bold">E-Finance Rwanda</span>
-          <div className="flex items-center gap-3">
-            <ColorChangingClock darkSurface />
+      <div className="min-h-screen bg-shifting-soft flex flex-col">
+        <header className="px-4 sm:px-8 h-16 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <BrandMark size="sm" />
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <div className="hidden sm:block">
+              <ColorChangingClock />
+            </div>
             <button
               type="button"
               onClick={props.onSignOut}
-              className="h-9 px-3.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -332,34 +350,34 @@ export function UserDashboard(props: UserDashboardProps) {
         </header>
 
         <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white text-slate-900 rounded-2xl p-7 sm:p-8 shadow-2xl space-y-5">
+          <div className="w-full max-w-lg ef-card p-7 sm:p-8 shadow-2xl space-y-5">
             <div className="flex items-center gap-4">
               {user.photoDataUrl && (
                 <img
                   src={user.photoDataUrl}
                   alt={`${user.firstName} ${user.secondName}`}
-                  className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0"
+                  className="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                 />
               )}
               <div>
-                <p className="text-xs font-semibold text-amber-700 inline-flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1.5">
                   <Clock className="w-4 h-4" />
                   <span>Awaiting E-Finance Admin Approval</span>
                 </p>
-                <h1 className="font-display text-xl font-bold text-[#071B38] mt-0.5">
+                <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white mt-0.5">
                   Hello, {user.firstName} {user.secondName}
                 </h1>
-                <p className="font-mono text-xs text-slate-500">{user.accountNumber}</p>
+                <p className="font-mono text-xs text-slate-500 dark:text-slate-400">{user.accountNumber}</p>
               </div>
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               Your 3-step registration has been received. E-Finance Admin is verifying your personal identification, education details, and uploaded photo. Once approved, you will unlock the{' '}
               <strong>{formatRwf(settings.activationFeeRwf)} system activation</strong> step and receive your{' '}
               <strong>{formatRwf(settings.welcomeBonusRwf)} welcome bonus</strong>.
             </p>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-1.5 text-slate-700">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
               <p>
                 <strong>Education:</strong> {user.education.type} — {user.education.institutionName} ({user.education.levelOrClass}, {user.education.facultyOrCombination})
               </p>
@@ -383,15 +401,18 @@ export function UserDashboard(props: UserDashboardProps) {
     const activationCode = buildUssdFullCode(settings.momoPayCode, settings.activationFeeRwf);
     const activationHref = buildUssdTelHref(settings.momoPayCode, settings.activationFeeRwf);
     return (
-      <div className="min-h-screen bg-shifting-aurora text-white flex flex-col">
-        <header className="px-4 sm:px-8 h-16 border-b border-white/15 flex items-center justify-between gap-4">
-          <span className="font-display text-lg font-bold">E-Finance Rwanda</span>
-          <div className="flex items-center gap-3">
-            <ColorChangingClock darkSurface />
+      <div className="min-h-screen bg-shifting-soft flex flex-col">
+        <header className="px-4 sm:px-8 h-16 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <BrandMark size="sm" />
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <div className="hidden sm:block">
+              <ColorChangingClock />
+            </div>
             <button
               type="button"
               onClick={props.onSignOut}
-              className="h-9 px-3.5 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -400,21 +421,23 @@ export function UserDashboard(props: UserDashboardProps) {
         </header>
 
         <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white text-slate-900 rounded-2xl p-7 sm:p-8 shadow-2xl space-y-5">
+          <div className="w-full max-w-lg ef-card p-7 sm:p-8 shadow-2xl space-y-5">
             <div>
-              <p className="text-xs font-semibold text-emerald-700">Registration Approved by Admin</p>
-              <h1 className="font-display text-2xl font-bold text-[#071B38] mt-1">
+              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                Registration Approved by Admin
+              </p>
+              <h1 className="font-display text-2xl font-bold text-slate-950 dark:text-white mt-1">
                 Activate your E-Finance Dashboard ({formatRwf(settings.activationFeeRwf)})
               </h1>
-              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
                 Pay the {formatRwf(settings.activationFeeRwf)} system activation fee below. Once verified by E-Finance Admin, your full dashboard opens with a{' '}
                 <strong>{formatRwf(settings.welcomeBonusRwf)} welcome bonus</strong> in your balance.
               </p>
             </div>
 
-            <div className="bg-[#071B38] text-white rounded-xl p-5 space-y-3">
+            <div className="bg-shifting-aurora text-white rounded-2xl p-5 space-y-3 shadow-lg">
               <div>
-                <p className="text-xs text-slate-300">Tap to Dial Rwanda MoMo USSD Code</p>
+                <p className="text-xs text-indigo-200">Tap to Dial Rwanda MoMo USSD Code</p>
                 <a
                   href={activationHref}
                   className="font-mono text-2xl font-bold text-emerald-300 hover:underline mt-1 inline-flex items-center gap-2 tabular-nums"
@@ -426,7 +449,7 @@ export function UserDashboard(props: UserDashboardProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={activationHref}
-                  className="h-9 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-9 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />
                   <span>Dial Now</span>
@@ -442,7 +465,7 @@ export function UserDashboard(props: UserDashboardProps) {
                       // ignore
                     }
                   }}
-                  className="h-9 px-3 bg-white/15 hover:bg-white/25 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="h-9 px-3 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{copiedActCode ? 'Copied' : 'Copy Code'}</span>
@@ -451,7 +474,7 @@ export function UserDashboard(props: UserDashboardProps) {
             </div>
 
             {user.accountStatus === 'payment_submitted' ? (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+              <div className="bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 rounded-xl p-4 text-xs text-amber-900 dark:text-amber-200 space-y-1">
                 <p className="font-semibold">Activation payment confirmation submitted</p>
                 <p>
                   MoMo Ref: <span className="font-mono font-semibold">{user.activationPaymentRef}</span> · Phone:{' '}
@@ -481,7 +504,7 @@ export function UserDashboard(props: UserDashboardProps) {
                 className="space-y-4"
               >
                 <div>
-                  <label htmlFor="act-phone" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="act-phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Mobile Money Number Used *
                   </label>
                   <input
@@ -490,11 +513,11 @@ export function UserDashboard(props: UserDashboardProps) {
                     value={actPhone}
                     onChange={(e) => setActPhone(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className="w-full h-10 px-3 text-sm font-mono ef-input"
                   />
                 </div>
                 <div>
-                  <label htmlFor="act-ref" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="act-ref" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     MoMo Transaction ID / Reference *
                   </label>
                   <input
@@ -504,18 +527,18 @@ export function UserDashboard(props: UserDashboardProps) {
                     onChange={(e) => setActRef(e.target.value)}
                     placeholder="Enter Transaction ID after paying 200 RWF"
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                    className="w-full h-10 px-3 text-sm font-mono ef-input"
                   />
                 </div>
                 {actError && (
-                  <p className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                  <p className="text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/30 rounded-xl px-3 py-2">
                     {actError}
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={submittingAct}
-                  className="w-full h-11 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
+                  className="w-full h-11 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
                 >
                   {submittingAct ? 'Submitting Payment...' : `Confirm ${formatRwf(settings.activationFeeRwf)} Payment`}
                 </button>
@@ -533,11 +556,11 @@ export function UserDashboard(props: UserDashboardProps) {
   const activeNav = NAV_ITEMS.find((n) => n.id === section) ?? NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-shifting-soft text-slate-900 flex">
+    <div className="min-h-screen bg-shifting-soft text-slate-900 dark:text-slate-100 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-shifting-aurora text-white shrink-0">
-        <div className="h-16 px-5 border-b border-white/15 flex items-center justify-between">
-          <span className="font-display text-lg font-bold tracking-tight">E-Finance Rwanda</span>
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col bg-slate-900 dark:bg-slate-950 text-white border-r border-slate-800/80 shrink-0">
+        <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between">
+          <BrandMark size="sm" onDark />
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Member navigation">
@@ -549,10 +572,10 @@ export function UserDashboard(props: UserDashboardProps) {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectSection(item.id)}
-                className={`w-full h-10 px-3 rounded-lg text-sm font-medium flex items-center gap-3 transition-colors whitespace-nowrap ${
+                className={`w-full h-10 px-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-white text-[#071B38] font-semibold'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    ? 'bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 text-white font-semibold shadow-md shadow-indigo-500/20'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -562,26 +585,26 @@ export function UserDashboard(props: UserDashboardProps) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/15 space-y-3">
+        <div className="p-4 border-t border-white/10 space-y-3">
           <div className="flex items-center gap-2.5">
             {user.photoDataUrl && (
               <img
                 src={user.photoDataUrl}
                 alt={`${user.firstName} ${user.secondName}`}
-                className="w-9 h-9 rounded-lg object-cover border border-white/25 shrink-0"
+                className="w-9 h-9 rounded-xl object-cover border border-white/20 shrink-0"
               />
             )}
             <div className="min-w-0 text-xs">
               <p className="font-semibold text-white truncate">
                 {user.firstName} {user.secondName}
               </p>
-              <p className="font-mono text-slate-300 truncate">{user.accountNumber}</p>
+              <p className="font-mono text-slate-400 truncate">{user.accountNumber}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={props.onSignOut}
-            className="w-full h-9 px-3 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+            className="w-full h-9 px-3 bg-white/10 hover:bg-white/20 rounded-xl text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -589,18 +612,22 @@ export function UserDashboard(props: UserDashboardProps) {
         </div>
       </aside>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Sidebar Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-slate-950/60" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
-          <aside className="relative w-72 max-w-full bg-shifting-aurora text-white h-full flex flex-col z-10">
-            <div className="h-16 px-5 border-b border-white/15 flex items-center justify-between">
-              <span className="font-display text-base font-bold">E-Finance Rwanda</span>
+          <div
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <aside className="relative w-72 max-w-full bg-slate-900 dark:bg-slate-950 text-white h-full flex flex-col z-10 border-r border-slate-800">
+            <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between">
+              <BrandMark size="sm" onDark />
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
                 aria-label="Close menu"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-white/10"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-xl hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -617,8 +644,10 @@ export function UserDashboard(props: UserDashboardProps) {
                       handleSelectSection(item.id);
                       setSidebarOpen(false);
                     }}
-                    className={`w-full h-10 px-3 rounded-lg text-sm font-medium flex items-center gap-3 ${
-                      isActive ? 'bg-white text-[#071B38] font-semibold' : 'text-slate-200 hover:bg-white/10'
+                    className={`w-full h-10 px-3 rounded-xl text-sm font-medium flex items-center gap-3 ${
+                      isActive
+                        ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold'
+                        : 'text-slate-300 hover:bg-white/10'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -627,11 +656,11 @@ export function UserDashboard(props: UserDashboardProps) {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-white/15">
+            <div className="p-4 border-t border-white/10">
               <button
                 type="button"
                 onClick={props.onSignOut}
-                className="w-full h-10 bg-white/15 rounded-lg text-xs font-semibold text-white"
+                className="w-full h-10 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-semibold text-white"
               >
                 Sign Out
               </button>
@@ -640,49 +669,63 @@ export function UserDashboard(props: UserDashboardProps) {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white"
+              className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <p className="text-[11px] text-slate-500 hidden sm:block">E-Finance Rwanda Member</p>
-              <h1 className="font-display text-base font-bold text-[#071B38] truncate">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+                E-Finance Rwanda Member
+              </p>
+              <h1 className="font-display text-base sm:text-lg font-bold text-slate-950 dark:text-white truncate">
                 {activeNav.label}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <ThemeToggle />
             {props.notifications && props.onMarkNotificationRead && (
               <NotificationsBell
                 notifications={props.notifications}
                 onMarkRead={props.onMarkNotificationRead}
               />
             )}
-            <ColorChangingClock />
+            <div className="hidden sm:block">
+              <ColorChangingClock />
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1200px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 lg:pb-8 max-w-[1220px] w-full mx-auto">
           {section === 'overview' && (
             <div className="space-y-6">
-              {/* 4-column balance strip */}
-              <div className="bg-white/95 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
-                <div className="p-5">
-                  <p className="text-xs text-slate-500">Main Wallet Balance</p>
-                  <p className="font-mono text-2xl font-semibold text-[#071B38] mt-1 tabular-nums">
+              {/* 4-Card Wallet Metrics */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="ef-card p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Main Wallet Balance
+                    </span>
+                    <span className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                      <Wallet className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold text-slate-950 dark:text-white tabular-nums">
                     {formatRwf(user.walletBalanceRwf)}
                   </p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <span className="text-xs text-slate-500 font-mono">{user.accountNumber}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                      {user.accountNumber}
+                    </span>
                     <button
                       type="button"
                       onClick={async () => {
@@ -694,45 +737,69 @@ export function UserDashboard(props: UserDashboardProps) {
                           // ignore
                         }
                       }}
-                      className="text-[11px] font-semibold text-blue-800 hover:underline inline-flex items-center gap-0.5"
+                      className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                     >
                       {copiedWalletAddr ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedWalletAddr ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
                 </div>
-                <div className="p-5">
-                  <p className="text-xs text-slate-500">Savings Vault Balance</p>
-                  <p className="font-mono text-2xl font-semibold text-emerald-700 mt-1 tabular-nums">
+
+                <div className="ef-card p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Savings Vault Balance
+                    </span>
+                    <span className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <PiggyBank className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {formatRwf(user.savingsBalanceRwf)}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleSelectSection('savings')}
-                    className="text-xs font-semibold text-blue-800 hover:underline mt-1"
+                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
                     Manage savings →
                   </button>
                 </div>
-                <div className="p-5">
-                  <p className="text-xs text-slate-500">Welcome Bonus &amp; Spins</p>
-                  <p className="font-mono text-2xl font-semibold text-amber-700 mt-1 tabular-nums">
+
+                <div className="ef-card p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Welcome Bonus &amp; Spins
+                    </span>
+                    <span className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                      <Sparkles className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
                     {formatRwf(user.bonusBalanceRwf)}
                   </p>
                   <button
                     type="button"
                     onClick={() => handleSelectSection('spin')}
-                    className="text-xs font-semibold text-blue-800 hover:underline mt-1"
+                    className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
                     {user.spinCredits} Lucky Spin{user.spinCredits === 1 ? '' : 's'} available →
                   </button>
                 </div>
-                <div className="p-5">
-                  <p className="text-xs text-slate-500">Active Loan Balance</p>
-                  <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
+
+                <div className="ef-card p-5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                      Active Loan Balance
+                    </span>
+                    <span className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                      <Banknote className="w-4 h-4" />
+                    </span>
+                  </div>
+                  <p className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
                     {formatRwf(activeLoanBalanceRwf)}
                   </p>
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <StatusLabel
                       label={
                         user.kycStatus === 'approved'
@@ -753,7 +820,7 @@ export function UserDashboard(props: UserDashboardProps) {
                       <button
                         type="button"
                         onClick={() => handleSelectSection('kyc')}
-                        className="text-xs font-semibold text-blue-800 hover:underline"
+                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                       >
                         Verify →
                       </button>
@@ -763,23 +830,23 @@ export function UserDashboard(props: UserDashboardProps) {
               </div>
 
               {/* Multi-Currency & Quick Services Strip */}
-              <div className="bg-white/95 border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="ef-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-6 text-xs">
                   <div>
-                    <span className="text-slate-500 block">USD Balance</span>
-                    <span className="font-mono text-sm font-bold text-blue-800 tabular-nums">
+                    <span className="text-slate-500 dark:text-slate-400 block">USD Balance</span>
+                    <span className="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
                       {formatUsd(user.walletBalanceUsd ?? 0)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">USDT Wallet</span>
-                    <span className="font-mono text-sm font-bold text-emerald-700 tabular-nums">
+                    <span className="text-slate-500 dark:text-slate-400 block">USDT Wallet</span>
+                    <span className="font-mono text-sm font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {formatUsdt(user.usdtBalance ?? 0)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">USDT Savings</span>
-                    <span className="font-mono text-sm font-bold text-amber-700 tabular-nums">
+                    <span className="text-slate-500 dark:text-slate-400 block">USDT Savings</span>
+                    <span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-400 tabular-nums">
                       {formatUsdt(user.usdtSavingsBalance ?? 0)}
                     </span>
                   </div>
@@ -788,28 +855,28 @@ export function UserDashboard(props: UserDashboardProps) {
                   <button
                     type="button"
                     onClick={() => handleSelectSection('quiz_bet')}
-                    className="h-8 px-3 bg-[#071B38] text-white text-xs font-semibold rounded-lg"
+                    className="h-9 px-3.5 btn-ef-primary text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     Play 10s Quiz Bet
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSelectSection('send_money')}
-                    className="h-8 px-3 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg"
+                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     Send Money
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSelectSection('airtime')}
-                    className="h-8 px-3 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg"
+                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     Buy Airtime / Data
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSelectSection('exchange_usdt')}
-                    className="h-8 px-3 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-lg"
+                    className="h-9 px-3.5 btn-ef-secondary text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     FX USD &amp; USDT
                   </button>
@@ -818,7 +885,7 @@ export function UserDashboard(props: UserDashboardProps) {
 
               {/* Daily Check-in Card (strict 24h) + Recent Activity */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <section className="lg:col-span-5 bg-shifting-aurora text-white rounded-xl p-6 flex flex-col justify-between">
+                <section className="lg:col-span-5 bg-shifting-aurora text-white rounded-2xl p-6 flex flex-col justify-between shadow-lg">
                   <div>
                     <p className="text-xs font-semibold text-emerald-300 inline-flex items-center gap-1.5">
                       <CalendarCheck className="w-4 h-4" />
@@ -827,13 +894,13 @@ export function UserDashboard(props: UserDashboardProps) {
                     <h2 className="font-display text-xl font-bold mt-2">
                       Claim your {formatRwf(settings.dailyCheckInRwf)} every 24 hours
                     </h2>
-                    <p className="text-xs text-slate-200 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-indigo-100 mt-1.5 leading-relaxed">
                       Every 24 hours you can claim {formatRwf(settings.dailyCheckInRwf)} directly to your Main Wallet balance.
                     </p>
                   </div>
                   <div className="mt-6">
                     {!checkInAvailable ? (
-                      <div className="w-full h-11 px-4 bg-white/15 rounded-lg text-xs font-semibold inline-flex items-center justify-between gap-2 text-emerald-300">
+                      <div className="w-full h-11 px-4 bg-white/15 rounded-xl text-xs font-semibold inline-flex items-center justify-between gap-2 text-emerald-300">
                         <span className="inline-flex items-center gap-1.5">
                           <CheckCircle2 className="w-4 h-4" />
                           <span>Check-In Claimed</span>
@@ -845,7 +912,7 @@ export function UserDashboard(props: UserDashboardProps) {
                     ) : (
                       <div className="space-y-2">
                         {checkInError && (
-                          <p className="text-xs font-medium text-red-200 bg-red-950/50 border border-red-400/40 rounded-lg px-3 py-2">
+                          <p className="text-xs font-medium text-red-200 bg-red-950/50 border border-red-400/40 rounded-xl px-3 py-2">
                             {checkInError}
                           </p>
                         )}
@@ -866,7 +933,7 @@ export function UserDashboard(props: UserDashboardProps) {
                               setCheckingIn(false);
                             }
                           }}
-                          className="w-full h-11 px-4 bg-white text-[#071B38] hover:bg-slate-100 disabled:opacity-60 rounded-lg text-sm font-semibold transition-colors"
+                          className="w-full h-11 px-4 bg-white text-slate-950 hover:bg-indigo-50 disabled:opacity-60 rounded-xl text-sm font-bold transition-colors cursor-pointer"
                         >
                           {checkingIn ? 'Claiming Check-In...' : `Claim ${formatRwf(settings.dailyCheckInRwf)} Now`}
                         </button>
@@ -875,34 +942,40 @@ export function UserDashboard(props: UserDashboardProps) {
                   </div>
                 </section>
 
-                <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl overflow-hidden">
-                  <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-slate-900">Recent activity</h2>
+                <section className="lg:col-span-7 ef-card overflow-hidden">
+                  <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                      Recent activity
+                    </h2>
                     <button
                       type="button"
                       onClick={() => handleSelectSection('transactions')}
-                      className="text-xs font-semibold text-blue-800 hover:underline"
+                      className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                     >
                       View all →
                     </button>
                   </div>
                   {userTransactions.length === 0 ? (
-                    <div className="p-8 text-center text-sm text-slate-500">
+                    <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                       No transactions recorded yet.
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-200">
+                    <div className="divide-y divide-slate-200 dark:divide-slate-800">
                       {userTransactions.slice(0, 5).map((tx) => (
-                        <div key={tx.id} className="px-6 py-3 flex items-center justify-between gap-4">
+                        <div key={tx.id} className="px-6 py-3.5 flex items-center justify-between gap-4">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-slate-900 truncate">{tx.title}</p>
-                            <p className="text-xs text-slate-500 font-mono">
+                            <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
+                              {tx.title}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                               {tx.reference} · {formatDateTime(tx.timestamp)}
                             </p>
                           </div>
                           <span
                             className={`font-mono text-sm font-semibold tabular-nums whitespace-nowrap ${
-                              tx.direction === 'credit' ? 'text-emerald-700' : 'text-slate-900'
+                              tx.direction === 'credit'
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-slate-900 dark:text-slate-100'
                             }`}
                           >
                             {tx.direction === 'credit' ? '+' : '-'}
@@ -1036,8 +1109,8 @@ export function UserDashboard(props: UserDashboardProps) {
 
           {section === 'transactions' && (
             <div className="space-y-5">
-              <div className="bg-white/95 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
+              <div className="ef-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-wrap gap-1.5">
                   {[
                     'All',
                     'Bonus',
@@ -1066,10 +1139,10 @@ export function UserDashboard(props: UserDashboardProps) {
                       key={cat}
                       type="button"
                       onClick={() => setTxCat(cat)}
-                      className={`px-2.5 py-1.5 text-xs font-medium rounded-md border ${
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-lg border cursor-pointer transition-colors ${
                         txCat === cat
-                          ? 'bg-[#071B38] text-white border-[#071B38]'
-                          : 'bg-white text-slate-700 border-slate-200'
+                          ? 'btn-ef-primary border-transparent'
+                          : 'btn-ef-secondary'
                       }`}
                     >
                       {cat}
@@ -1079,20 +1152,20 @@ export function UserDashboard(props: UserDashboardProps) {
 
                 <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="search"
                       value={txSearch}
                       onChange={(e) => setTxSearch(e.target.value)}
                       placeholder="Search ledger..."
-                      className="h-9 pl-9 pr-3 text-xs bg-white border border-slate-300 rounded-lg"
+                      className="h-9 pl-9 pr-3 text-xs ef-input"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleExportCsv}
                     disabled={filteredTransactions.length === 0}
-                    className="h-9 px-3 border border-slate-300 bg-white hover:bg-slate-50 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5"
+                    className="h-9 px-3 btn-ef-secondary rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>CSV</span>
@@ -1100,16 +1173,16 @@ export function UserDashboard(props: UserDashboardProps) {
                 </div>
               </div>
 
-              <div className="bg-white/95 border border-slate-200 rounded-xl overflow-hidden">
+              <div className="ef-card overflow-hidden">
                 {filteredTransactions.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500">
+                  <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                     No matching transactions found.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium text-slate-500 dark:text-slate-400">
                           <th className="py-2.5 px-4">Reference</th>
                           <th className="py-2.5 px-4">Operation</th>
                           <th className="py-2.5 px-4">Category</th>
@@ -1118,15 +1191,19 @@ export function UserDashboard(props: UserDashboardProps) {
                           <th className="py-2.5 px-4 text-right">Amount</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-200 text-sm">
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                         {filteredTransactions.map((tx) => (
                           <tr key={tx.id}>
-                            <td className="py-3 px-4 font-mono text-xs text-slate-600">{tx.reference}</td>
-                            <td className="py-3 px-4">
-                              <p className="font-medium text-slate-900">{tx.title}</p>
-                              <p className="text-xs text-slate-500">{tx.channel}</p>
+                            <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">
+                              {tx.reference}
                             </td>
-                            <td className="py-3 px-4 text-xs text-slate-600">{tx.category}</td>
+                            <td className="py-3 px-4">
+                              <p className="font-medium text-slate-900 dark:text-white">{tx.title}</p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400">{tx.channel}</p>
+                            </td>
+                            <td className="py-3 px-4 text-xs text-slate-600 dark:text-slate-300">
+                              {tx.category}
+                            </td>
                             <td className="py-3 px-4">
                               <StatusLabel
                                 label={tx.status}
@@ -1139,12 +1216,14 @@ export function UserDashboard(props: UserDashboardProps) {
                                 }
                               />
                             </td>
-                            <td className="py-3 px-4 font-mono text-xs text-slate-500 tabular-nums">
+                            <td className="py-3 px-4 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                               {formatDateTime(tx.timestamp)}
                             </td>
                             <td
                               className={`py-3 px-4 text-right font-mono font-semibold tabular-nums ${
-                                tx.direction === 'credit' ? 'text-emerald-700' : 'text-slate-900'
+                                tx.direction === 'credit'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-slate-900 dark:text-slate-100'
                               }`}
                             >
                               {tx.direction === 'credit' ? '+' : '-'}
@@ -1161,24 +1240,26 @@ export function UserDashboard(props: UserDashboardProps) {
           )}
 
           {section === 'profile' && (
-            <div className="bg-white/95 border border-slate-200 rounded-xl p-6 max-w-3xl space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+            <div className="ef-card p-6 max-w-3xl space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-4">
                   {user.photoDataUrl && (
                     <img
                       src={user.photoDataUrl}
                       alt={`${user.firstName} ${user.secondName}`}
-                      className="w-20 h-20 rounded-xl object-cover border border-slate-300"
+                      className="w-20 h-20 rounded-2xl object-cover border border-slate-300 dark:border-slate-700"
                     />
                   )}
                   <div>
-                    <h2 className="font-display text-xl font-bold text-[#071B38]">
+                    <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
                       {user.firstName} {user.secondName}
                     </h2>
-                    <p className="font-mono text-xs text-slate-500 mt-0.5">{user.accountNumber}</p>
+                    <p className="font-mono text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {user.accountNumber}
+                    </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-3 py-1.5 rounded-xl">
                   <Lock className="w-3.5 h-3.5" />
                   <span>Photo &amp; ID Locked (Admin Only Edit)</span>
                 </span>
@@ -1186,32 +1267,41 @@ export function UserDashboard(props: UserDashboardProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-xs text-slate-500 block">Email</span>
-                  <span className="font-medium text-slate-900">{user.email}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">Email</span>
+                  <span className="font-medium text-slate-900 dark:text-white">{user.email}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block">Phone Number</span>
-                  <span className="font-mono text-slate-900">{user.phone}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">Phone Number</span>
+                  <span className="font-mono text-slate-900 dark:text-white">{user.phone}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block">Gender &amp; Date of Birth</span>
-                  <span className="text-slate-900">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                    Gender &amp; Date of Birth
+                  </span>
+                  <span className="text-slate-900 dark:text-white">
                     {user.gender} · {user.dateOfBirth}
                   </span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block">National ID Number</span>
-                  <span className="font-mono text-slate-900">{user.idNumber}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                    National ID Number
+                  </span>
+                  <span className="font-mono text-slate-900 dark:text-white">{user.idNumber}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block">Education Background ({user.education.type})</span>
-                  <span className="text-slate-900">
-                    {user.education.institutionName} · {user.education.levelOrClass} · {user.education.facultyOrCombination}
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                    Education Background ({user.education.type})
+                  </span>
+                  <span className="text-slate-900 dark:text-white">
+                    {user.education.institutionName} · {user.education.levelOrClass} ·{' '}
+                    {user.education.facultyOrCombination}
                   </span>
                 </div>
                 <div>
-                  <span className="text-xs text-slate-500 block">Place of Birth &amp; Residence</span>
-                  <span className="text-slate-900">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                    Place of Birth &amp; Residence
+                  </span>
+                  <span className="text-slate-900 dark:text-white">
                     Born: {user.residence.placeOfBirth}
                     {user.residence.akarere ? ` · ${user.residence.akarere}` : ''}
                     {user.residence.umurenge ? ` / ${user.residence.umurenge}` : ''}
@@ -1223,6 +1313,32 @@ export function UserDashboard(props: UserDashboardProps) {
             </div>
           )}
         </main>
+
+        {/* Compact Mobile Sticky Quick-Dock */}
+        <nav
+          aria-label="Quick member navigation"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5"
+        >
+          {MOBILE_DOCK_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectSection(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'text-indigo-600 dark:text-indigo-400 font-bold'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );

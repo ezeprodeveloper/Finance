@@ -109,16 +109,19 @@ export function UserAirtimeView({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <section className="lg:col-span-5 bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-        <div className="pb-3 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">
+      <section className="lg:col-span-5 ef-card p-6 space-y-4">
+        <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Buy Airtime or Internet (MTN &amp; Airtel Rwanda)
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Available wallet:{' '}
-            <strong className="font-mono text-[#071B38] tabular-nums">
+            <strong className="font-mono text-indigo-700 dark:text-indigo-400 tabular-nums">
               {formatRwf(user.walletBalanceRwf)}
             </strong>
           </p>
@@ -126,19 +129,21 @@ export function UserAirtimeView({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-1.5">Select Network *</span>
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Select Network *
+            </span>
             <div className="grid grid-cols-2 gap-2">
               {(['MTN Rwanda', 'Airtel Rwanda'] as const).map((net) => (
                 <button
                   key={net}
                   type="button"
                   onClick={() => setNetwork(net)}
-                  className={`h-10 px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                  className={`h-10 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
                     network === net
                       ? net === 'MTN Rwanda'
                         ? 'bg-amber-500 text-slate-950 border-amber-600'
                         : 'bg-red-600 text-white border-red-700'
-                      : 'bg-white text-slate-700 border-slate-300'
+                      : 'btn-ef-secondary'
                   }`}
                 >
                   {net}
@@ -148,15 +153,15 @@ export function UserAirtimeView({
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-1.5">Service Type *</span>
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Service Type *
+            </span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setServiceType('Airtime')}
-                className={`h-10 px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
-                  serviceType === 'Airtime'
-                    ? 'bg-[#071B38] text-white border-[#071B38]'
-                    : 'bg-white text-slate-700 border-slate-300'
+                className={`h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                  serviceType === 'Airtime' ? 'btn-ef-primary border-transparent' : 'btn-ef-secondary'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -165,10 +170,10 @@ export function UserAirtimeView({
               <button
                 type="button"
                 onClick={() => setServiceType('Internet Bundle')}
-                className={`h-10 px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
+                className={`h-10 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                   serviceType === 'Internet Bundle'
-                    ? 'bg-[#071B38] text-white border-[#071B38]'
-                    : 'bg-white text-slate-700 border-slate-300'
+                    ? 'btn-ef-primary border-transparent'
+                    : 'btn-ef-secondary'
                 }`}
               >
                 <Wifi className="w-3.5 h-3.5" />
@@ -178,7 +183,7 @@ export function UserAirtimeView({
           </div>
 
           <div>
-            <label htmlFor="air-phone" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="air-phone" className={labelClass}>
               Recipient Phone Number *
             </label>
             <input
@@ -188,13 +193,15 @@ export function UserAirtimeView({
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder="+250 788 000 000"
               required
-              className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={`${inputClass} font-mono`}
             />
           </div>
 
           {serviceType === 'Internet Bundle' ? (
             <div className="space-y-2">
-              <span className="block text-xs font-medium text-slate-700">Popular Internet Packs</span>
+              <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                Popular Internet Packs
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 {INTERNET_BUNDLES.map((pack) => (
                   <button
@@ -204,14 +211,16 @@ export function UserAirtimeView({
                       setAmountInput(String(pack.amountRwf));
                       setBundleLabel(pack.label);
                     }}
-                    className={`p-2 rounded-lg border text-left text-xs ${
+                    className={`p-2.5 rounded-xl border text-left text-xs cursor-pointer transition-colors ${
                       bundleLabel === pack.label && Number(amountInput) === pack.amountRwf
-                        ? 'bg-blue-50 border-blue-700 text-blue-900'
-                        : 'bg-slate-50 border-slate-200 text-slate-800'
+                        ? 'bg-indigo-50 dark:bg-indigo-500/20 border-indigo-600 text-indigo-900 dark:text-indigo-200'
+                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200'
                     }`}
                   >
                     <p className="font-semibold">{pack.label}</p>
-                    <p className="font-mono text-[11px] text-slate-600">{formatRwf(pack.amountRwf)}</p>
+                    <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                      {formatRwf(pack.amountRwf)}
+                    </p>
                   </button>
                 ))}
               </div>
@@ -223,7 +232,7 @@ export function UserAirtimeView({
                   key={val}
                   type="button"
                   onClick={() => setAmountInput(String(val))}
-                  className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 rounded text-xs font-mono font-semibold text-slate-800"
+                  className="px-2.5 py-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-xs font-mono font-semibold text-slate-800 dark:text-slate-200 cursor-pointer"
                 >
                   {formatRwf(val)}
                 </button>
@@ -232,7 +241,7 @@ export function UserAirtimeView({
           )}
 
           <div>
-            <label htmlFor="air-amt" className="block text-xs font-medium text-slate-700 mb-1">
+            <label htmlFor="air-amt" className={labelClass}>
               Amount (RWF) *
             </label>
             <input
@@ -243,13 +252,13 @@ export function UserAirtimeView({
               value={amountInput}
               onChange={(e) => setAmountInput(e.target.value)}
               required
-              className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+              className={`${inputClass} font-mono tabular-nums`}
             />
           </div>
 
-          {error && <p className="text-xs font-medium text-red-700">{error}</p>}
+          {error && <p className="text-xs font-medium text-red-700 dark:text-red-400">{error}</p>}
           {notice && (
-            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 font-medium">
               {notice}
             </div>
           )}
@@ -257,7 +266,7 @@ export function UserAirtimeView({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-10 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
+            className="w-full h-10 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl cursor-pointer"
           >
             {submitting
               ? `Ordering ${serviceType}...`
@@ -266,25 +275,29 @@ export function UserAirtimeView({
         </form>
       </section>
 
-      <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl overflow-hidden h-fit">
-        <div className="px-6 py-4 border-b border-slate-200">
-          <h2 className="text-base font-semibold text-slate-900">Your Airtime &amp; Internet Orders</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+      <section className="lg:col-span-7 ef-card overflow-hidden h-fit">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Your Airtime &amp; Internet Orders
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Orders wait briefly for Admin confirmation. Rejected orders refund automatically to your wallet.
           </p>
         </div>
         {myRequests.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">No airtime or internet orders yet.</div>
+          <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No airtime or internet orders yet.
+          </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-slate-200 dark:divide-slate-800">
             {myRequests.map((req) => (
               <div key={req.id} className="p-5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {req.network} · {req.serviceType}
                     {req.bundleLabel ? ` (${req.bundleLabel})` : ''}
                   </p>
-                  <p className="text-xs font-mono text-slate-600 mt-0.5">
+                  <p className="text-xs font-mono text-slate-600 dark:text-slate-300 mt-0.5">
                     Phone: {req.phoneNumber} · Amount: {formatRwf(req.amountRwf)}
                   </p>
                   <p className="text-[11px] font-mono text-slate-400">
@@ -442,21 +455,24 @@ export function UserSendMoneyView({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="space-y-6">
       {/* User's own receiver address card */}
-      <div className="bg-shifting-aurora text-white rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-shifting-aurora text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
         <div>
           <p className="text-xs text-emerald-300 font-semibold">Your Personal Receiver Address</p>
           <p className="font-mono text-xl font-bold mt-0.5">{user.accountNumber}</p>
-          <p className="text-xs text-slate-200 mt-0.5">
+          <p className="text-xs text-indigo-100 mt-0.5">
             Share this address with any E-Finance member to receive RWF directly in your wallet.
           </p>
         </div>
         <button
           type="button"
           onClick={handleCopyMyAddress}
-          className="h-10 px-4 bg-white text-[#071B38] hover:bg-slate-100 rounded-lg text-xs font-bold inline-flex items-center gap-1.5"
+          className="h-10 px-4 bg-white text-slate-950 hover:bg-indigo-50 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
         >
           {copiedAddr ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
           <span>{copiedAddr ? 'Address Copied' : 'Copy My Address'}</span>
@@ -464,12 +480,14 @@ export function UserSendMoneyView({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-5 bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-          <div className="pb-3 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900">Send Money to User Address</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+        <section className="lg:col-span-5 ef-card p-6 space-y-4">
+          <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Send Money to User Address
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Wallet Balance:{' '}
-              <strong className="font-mono text-[#071B38] tabular-nums">
+              <strong className="font-mono text-indigo-700 dark:text-indigo-400 tabular-nums">
                 {formatRwf(user.walletBalanceRwf)}
               </strong>
             </p>
@@ -477,7 +495,7 @@ export function UserSendMoneyView({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="p2p-addr" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="p2p-addr" className={labelClass}>
                 Receiver Wallet Address *
               </label>
               <div className="flex gap-2">
@@ -491,26 +509,26 @@ export function UserSendMoneyView({
                   }}
                   placeholder="EF-RW-XXXXXX"
                   required
-                  className="flex-1 h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg text-slate-900"
+                  className="flex-1 h-10 px-3 text-sm font-mono ef-input"
                 />
                 <button
                   type="button"
                   disabled={lookingUp}
                   onClick={() => void handleVerifyAddress()}
-                  className="h-10 px-3 border border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-lg text-xs font-semibold text-slate-800 shrink-0"
+                  className="h-10 px-3.5 btn-ef-secondary rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
                 >
                   {lookingUp ? 'Checking...' : 'Verify'}
                 </button>
               </div>
               {verifiedRecipient && (
-                <p className="text-xs font-semibold text-emerald-700 mt-1.5">
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1.5">
                   Recipient Verified: {verifiedRecipient.fullName}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="p2p-amt" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="p2p-amt" className={labelClass}>
                 Amount to Send (RWF) *
               </label>
               <input
@@ -521,12 +539,12 @@ export function UserSendMoneyView({
                 value={amountInput}
                 onChange={(e) => setAmountInput(e.target.value)}
                 required
-                className="w-full h-10 px-3 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={`${inputClass} font-mono tabular-nums`}
               />
             </div>
 
             <div>
-              <label htmlFor="p2p-note" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="p2p-note" className={labelClass}>
                 Transfer Note (Optional)
               </label>
               <input
@@ -535,33 +553,33 @@ export function UserSendMoneyView({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. Payment for services"
-                className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg text-slate-900"
+                className={inputClass}
               />
             </div>
 
             {/* 10% System Tax Breakdown */}
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5 text-xs">
-              <div className="flex justify-between text-slate-600">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 space-y-1.5 text-xs">
+              <div className="flex justify-between text-slate-600 dark:text-slate-300">
                 <span>Deducted from your wallet</span>
                 <span className="font-mono tabular-nums">{formatRwf(grossRwf)}</span>
               </div>
-              <div className="flex justify-between text-amber-800">
+              <div className="flex justify-between text-amber-700 dark:text-amber-400">
                 <span>E-Finance System Tax ({taxPercent}%)</span>
                 <span className="font-mono tabular-nums">-{formatRwf(taxRwf)}</span>
               </div>
-              <div className="flex justify-between font-semibold text-emerald-800 pt-1.5 border-t border-slate-200">
+              <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400 pt-1.5 border-t border-slate-200 dark:border-slate-700">
                 <span>Net Amount Received</span>
                 <span className="font-mono tabular-nums">{formatRwf(netRwf)}</span>
               </div>
             </div>
 
-            {error && <p className="text-xs font-medium text-red-700">{error}</p>}
-            {notice && <p className="text-xs font-medium text-emerald-700">{notice}</p>}
+            {error && <p className="text-xs font-medium text-red-700 dark:text-red-400">{error}</p>}
+            {notice && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{notice}</p>}
 
             <button
               type="submit"
               disabled={sending}
-              className="w-full h-10 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2"
+              className="w-full h-10 btn-ef-primary disabled:opacity-50 text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span>{sending ? 'Sending...' : 'Send Money Now'}</span>
@@ -569,27 +587,29 @@ export function UserSendMoneyView({
           </form>
         </section>
 
-        <section className="lg:col-span-7 bg-white/95 border border-slate-200 rounded-xl overflow-hidden h-fit">
-          <div className="px-6 py-4 border-b border-slate-200">
-            <h2 className="text-base font-semibold text-slate-900">Your P2P Transfer History</h2>
+        <section className="lg:col-span-7 ef-card overflow-hidden h-fit">
+          <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Your P2P Transfer History
+            </h2>
           </div>
           {myTransfers.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
+            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
               No transfers sent or received yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {myTransfers.map((tx) => {
                 const isSender = tx.senderId === user.id;
                 return (
                   <div key={tx.id} className="p-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                         {isSender
                           ? `Sent to ${tx.receiverName} (${tx.receiverAddress})`
                           : `Received from ${tx.senderName} (${tx.senderAddress})`}
                       </p>
-                      <p className="text-xs text-slate-500 font-mono tabular-nums">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                         Gross {formatRwf(tx.grossAmountRwf)} · {tx.taxPercent}% Tax {formatRwf(tx.taxRwf)} · Net {formatRwf(tx.netAmountRwf)}
                       </p>
                       <p className="text-[11px] font-mono text-slate-400">
@@ -598,7 +618,9 @@ export function UserSendMoneyView({
                     </div>
                     <span
                       className={`font-mono text-sm font-bold tabular-nums shrink-0 ${
-                        isSender ? 'text-slate-900' : 'text-emerald-700'
+                        isSender
+                          ? 'text-slate-900 dark:text-slate-100'
+                          : 'text-emerald-700 dark:text-emerald-400'
                       }`}
                     >
                       {isSender ? `-${formatRwf(tx.grossAmountRwf)}` : `+${formatRwf(tx.netAmountRwf)}`}
@@ -764,52 +786,63 @@ export function UserExchangeUsdtView({
     }
   };
 
+  const labelClass = 'block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1';
+  const inputClass = 'w-full h-10 px-3 text-sm ef-input';
+
   return (
     <div className="space-y-6">
       {/* 4 Multi-Currency Balance Strip */}
-      <div className="bg-white/95 border border-slate-200 rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="ef-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800">
         <div className="p-5">
-          <p className="text-xs text-slate-500">RWF Wallet</p>
-          <p className="font-mono text-xl font-bold text-[#071B38] mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">RWF Wallet</p>
+          <p className="font-mono text-xl font-bold text-slate-950 dark:text-white mt-1 tabular-nums">
             {formatRwf(user.walletBalanceRwf)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Rate: 1 USD = {formatRwf(rate)}</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Rate: 1 USD = {formatRwf(rate)}
+          </p>
         </div>
         <div className="p-5">
-          <p className="text-xs text-slate-500">USD Wallet</p>
-          <p className="font-mono text-xl font-bold text-blue-800 mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">USD Wallet</p>
+          <p className="font-mono text-xl font-bold text-indigo-700 dark:text-indigo-400 mt-1 tabular-nums">
             {formatUsd(usdBalance)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Instant RWF ⇄ USD FX</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Instant RWF ⇄ USD FX
+          </p>
         </div>
         <div className="p-5">
-          <p className="text-xs text-slate-500">USDT Wallet</p>
-          <p className="font-mono text-xl font-bold text-emerald-700 mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">USDT Wallet</p>
+          <p className="font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 tabular-nums">
             {formatUsdt(usdtBalance)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">1 USD = 1.00 USDT</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">1 USD = 1.00 USDT</p>
         </div>
         <div className="p-5">
-          <p className="text-xs text-slate-500">USDT Savings Vault</p>
-          <p className="font-mono text-xl font-bold text-amber-700 mt-1 tabular-nums">
+          <p className="text-xs text-slate-500 dark:text-slate-400">USDT Savings Vault</p>
+          <p className="font-mono text-xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums">
             {formatUsdt(usdtSavings)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-0.5">Save &amp; retrieve USDT anytime</p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Save &amp; retrieve USDT anytime
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: FX Exchange RWF <-> USD <-> USDT + USDT Savings */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <section className="ef-card p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">Currency Exchange</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Currency Exchange
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Convert RWF ⇄ USD or USD ⇄ USDT at live system rates.
                 </p>
               </div>
-              <ArrowLeftRight className="w-5 h-5 text-blue-800" />
+              <ArrowLeftRight className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
 
             <form onSubmit={handleFxSubmit} className="space-y-3.5">
@@ -829,10 +862,10 @@ export function UserExchangeUsdtView({
                       setFxDirection(dir.id);
                       setFxInput(dir.id === 'RWF_TO_USD' ? String(rate * 10) : '10');
                     }}
-                    className={`h-9 px-3 rounded-lg border text-xs font-semibold ${
+                    className={`h-9 px-3 rounded-xl border text-xs font-semibold cursor-pointer ${
                       fxDirection === dir.id
-                        ? 'bg-[#071B38] text-white border-[#071B38]'
-                        : 'bg-white text-slate-700 border-slate-300'
+                        ? 'btn-ef-primary border-transparent'
+                        : 'btn-ef-secondary'
                     }`}
                   >
                     {dir.label}
@@ -841,7 +874,7 @@ export function UserExchangeUsdtView({
               </div>
 
               <div>
-                <label htmlFor="fx-amt" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="fx-amt" className={labelClass}>
                   Amount ({fxDirection.split('_')[0]})
                 </label>
                 <input
@@ -852,13 +885,13 @@ export function UserExchangeUsdtView({
                   value={fxInput}
                   onChange={(e) => setFxInput(e.target.value)}
                   required
-                  className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 flex items-center justify-between text-xs">
-                <span className="text-slate-600">You Receive</span>
-                <span className="font-mono font-bold text-emerald-700 text-sm tabular-nums">
+              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-3 flex items-center justify-between text-xs">
+                <span className="text-slate-600 dark:text-slate-300">You Receive</span>
+                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm tabular-nums">
                   {fxDirection === 'USD_TO_RWF'
                     ? formatRwf(fxPreviewTo)
                     : fxDirection === 'RWF_TO_USD' || fxDirection === 'USDT_TO_USD'
@@ -867,13 +900,13 @@ export function UserExchangeUsdtView({
                 </span>
               </div>
 
-              {fxError && <p className="text-xs font-medium text-red-700">{fxError}</p>}
-              {fxNotice && <p className="text-xs font-medium text-emerald-700">{fxNotice}</p>}
+              {fxError && <p className="text-xs font-medium text-red-700 dark:text-red-400">{fxError}</p>}
+              {fxNotice && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{fxNotice}</p>}
 
               <button
                 type="submit"
                 disabled={fxSubmitting}
-                className="w-full h-10 bg-[#071B38] hover:bg-[#0c2954] disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                className="w-full h-10 btn-ef-primary disabled:opacity-50 text-xs font-semibold rounded-xl cursor-pointer"
               >
                 {fxSubmitting ? 'Converting...' : 'Convert Instantly'}
               </button>
@@ -881,19 +914,21 @@ export function UserExchangeUsdtView({
           </section>
 
           {/* USDT Savings Vault */}
-          <section className="bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <section className="ef-card p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">Save / Retrieve USDT</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Save / Retrieve USDT
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Move USDT between your USDT Wallet and USDT Savings Vault anytime.
                 </p>
               </div>
-              <Coins className="w-5 h-5 text-emerald-700" />
+              <Coins className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
             </div>
 
             <div>
-              <label htmlFor="usdt-sav-amt" className="block text-xs font-medium text-slate-700 mb-1">
+              <label htmlFor="usdt-sav-amt" className={labelClass}>
                 Amount (USDT)
               </label>
               <input
@@ -903,19 +938,19 @@ export function UserExchangeUsdtView({
                 min="0.5"
                 value={savInput}
                 onChange={(e) => setSavInput(e.target.value)}
-                className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg"
+                className={`${inputClass} font-mono`}
               />
             </div>
 
-            {savError && <p className="text-xs font-medium text-red-700">{savError}</p>}
-            {savNotice && <p className="text-xs font-medium text-emerald-700">{savNotice}</p>}
+            {savError && <p className="text-xs font-medium text-red-700 dark:text-red-400">{savError}</p>}
+            {savNotice && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{savNotice}</p>}
 
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={savSubmitting}
                 onClick={() => handleUsdtSavings('deposit')}
-                className="h-10 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold rounded-lg"
+                className="h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white text-xs font-semibold rounded-xl cursor-pointer"
               >
                 {savSubmitting ? 'Saving...' : 'Save USDT'}
               </button>
@@ -923,7 +958,7 @@ export function UserExchangeUsdtView({
                 type="button"
                 disabled={savSubmitting}
                 onClick={() => handleUsdtSavings('withdraw')}
-                className="h-10 border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-800 text-xs font-semibold rounded-lg"
+                className="h-10 btn-ef-secondary disabled:opacity-50 text-xs font-semibold rounded-xl cursor-pointer"
               >
                 Move to USDT Wallet
               </button>
@@ -933,17 +968,17 @@ export function UserExchangeUsdtView({
 
         {/* Right: Deposit USDT, Withdraw USDT & Send USDT to Binance Address */}
         <div className="lg:col-span-7 space-y-6">
-          <section className="bg-white/95 border border-slate-200 rounded-xl p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+          <section className="ef-card p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
                   USDT Wallet &amp; Send to Binance Address
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Deposit USDT, send USDT to any Binance address (Admin approves after sending), or withdraw USDT.
                 </p>
               </div>
-              <Wallet className="w-5 h-5 text-[#071B38]" />
+              <Wallet className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -962,10 +997,10 @@ export function UserExchangeUsdtView({
                     setUsdtError(null);
                     setUsdtNotice(null);
                   }}
-                  className={`h-10 px-2 rounded-lg border text-xs font-semibold ${
+                  className={`h-10 px-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                     usdtAction === tab.id
-                      ? 'bg-[#071B38] text-white border-[#071B38]'
-                      : 'bg-white text-slate-700 border-slate-300'
+                      ? 'btn-ef-primary border-transparent'
+                      : 'btn-ef-secondary'
                   }`}
                 >
                   {tab.label}
@@ -974,11 +1009,11 @@ export function UserExchangeUsdtView({
             </div>
 
             {usdtAction === 'deposit' && (
-              <div className="bg-slate-900 text-white rounded-xl p-4 space-y-2">
+              <div className="bg-shifting-aurora text-white rounded-xl p-4 space-y-2 shadow-md">
                 <p className="text-[11px] text-emerald-300 font-semibold">
                   Send USDT Deposit to E-Finance Binance / Wallet Address:
                 </p>
-                <div className="flex items-center justify-between gap-2 bg-white/10 rounded-lg px-3 py-2">
+                <div className="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2">
                   <span className="font-mono text-xs break-all">{settings.binanceDepositAddress}</span>
                   <button
                     type="button"
@@ -991,7 +1026,7 @@ export function UserExchangeUsdtView({
                         // ignore
                       }
                     }}
-                    className="px-2.5 py-1 bg-white text-[#071B38] rounded text-[11px] font-bold shrink-0 inline-flex items-center gap-1"
+                    className="px-2.5 py-1 bg-white text-slate-950 rounded-lg text-[11px] font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedBin ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedBin ? 'Copied' : 'Copy'}</span>
@@ -1003,14 +1038,14 @@ export function UserExchangeUsdtView({
             <form onSubmit={handleUsdtRequestSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="usdt-net" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="usdt-net" className={labelClass}>
                     Network / Channel *
                   </label>
                   <select
                     id="usdt-net"
                     value={usdtNetwork}
                     onChange={(e) => setUsdtNetwork(e.target.value as UsdtRequest['network'])}
-                    className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg"
+                    className={inputClass}
                   >
                     <option value="TRC20 (Tron)">TRC20 (Tron)</option>
                     <option value="BEP20 (BSC)">BEP20 (BSC)</option>
@@ -1020,7 +1055,7 @@ export function UserExchangeUsdtView({
                 </div>
 
                 <div>
-                  <label htmlFor="usdt-amt" className="block text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="usdt-amt" className={labelClass}>
                     Amount (USDT) *
                   </label>
                   <input
@@ -1031,13 +1066,13 @@ export function UserExchangeUsdtView({
                     value={usdtAmountInput}
                     onChange={(e) => setUsdtAmountInput(e.target.value)}
                     required
-                    className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg"
+                    className={`${inputClass} font-mono`}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="usdt-dest" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="usdt-dest" className={labelClass}>
                   {usdtAction === 'deposit'
                     ? 'Your USDT TxID / Binance Order Reference *'
                     : usdtAction === 'send_binance'
@@ -1055,12 +1090,12 @@ export function UserExchangeUsdtView({
                       : 'Paste Binance Pay ID or Wallet Address (T... / 0x...)'
                   }
                   required
-                  className="w-full h-10 px-3 text-sm font-mono bg-white border border-slate-300 rounded-lg"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
 
               <div>
-                <label htmlFor="usdt-note" className="block text-xs font-medium text-slate-700 mb-1">
+                <label htmlFor="usdt-note" className={labelClass}>
                   Note (Optional)
                 </label>
                 <input
@@ -1069,17 +1104,17 @@ export function UserExchangeUsdtView({
                   value={usdtNote}
                   onChange={(e) => setUsdtNote(e.target.value)}
                   placeholder="Optional instructions for Admin"
-                  className="w-full h-10 px-3 text-sm bg-white border border-slate-300 rounded-lg"
+                  className={inputClass}
                 />
               </div>
 
-              {usdtError && <p className="text-xs font-medium text-red-700">{usdtError}</p>}
-              {usdtNotice && <p className="text-xs font-medium text-emerald-700">{usdtNotice}</p>}
+              {usdtError && <p className="text-xs font-medium text-red-700 dark:text-red-400">{usdtError}</p>}
+              {usdtNotice && <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{usdtNotice}</p>}
 
               <button
                 type="submit"
                 disabled={usdtSubmitting}
-                className="w-full h-10 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-sm font-semibold rounded-lg"
+                className="w-full h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl cursor-pointer"
               >
                 {usdtSubmitting
                   ? 'Submitting Request...'
@@ -1093,22 +1128,22 @@ export function UserExchangeUsdtView({
           </section>
 
           {/* USDT Requests & Recent FX History */}
-          <section className="bg-white/95 border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h3 className="text-base font-semibold text-slate-900">
+          <section className="ef-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 USDT Requests &amp; Currency Exchanges
               </h3>
             </div>
             {myUsdtRequests.length === 0 && myFx.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-500">
+              <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 No USDT or FX exchange records yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-200">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {myUsdtRequests.map((req) => (
                   <div key={req.id} className="p-4 flex items-center justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
                         {req.actionType === 'deposit'
                           ? 'USDT Deposit'
                           : req.actionType === 'send_binance'
@@ -1116,7 +1151,7 @@ export function UserExchangeUsdtView({
                             : 'Withdraw USDT'}{' '}
                         · {formatUsdt(req.amountUsdt)} ({req.network})
                       </p>
-                      <p className="text-xs font-mono text-slate-500 truncate">
+                      <p className="text-xs font-mono text-slate-500 dark:text-slate-400 truncate">
                         Ref/Address: {req.destinationOrTxRef}
                       </p>
                       <p className="text-[11px] font-mono text-slate-400">
@@ -1143,16 +1178,19 @@ export function UserExchangeUsdtView({
                 ))}
 
                 {myFx.slice(0, 6).map((fx) => (
-                  <div key={fx.id} className="p-4 flex items-center justify-between gap-4 bg-slate-50/60">
+                  <div
+                    key={fx.id}
+                    className="p-4 flex items-center justify-between gap-4 bg-slate-50/60 dark:bg-slate-800/40"
+                  >
                     <div>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
                         FX {fx.direction.replace(/_/g, ' ')}
                       </p>
-                      <p className="text-xs font-mono text-slate-600 tabular-nums">
+                      <p className="text-xs font-mono text-slate-600 dark:text-slate-300 tabular-nums">
                         {fx.fromAmount} → {fx.toAmount} (Rate {fx.rateApplied})
                       </p>
                     </div>
-                    <span className="text-[11px] font-mono text-slate-500">
+                    <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
                       {formatDateTime(fx.createdAt)}
                     </span>
                   </div>
